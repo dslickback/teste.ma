@@ -27,14 +27,12 @@ document.addEventListener('DOMContentLoaded', function() {
   const linkIrRecuperar = document.getElementById('link-ir-recuperar');
   const linkVoltarLogin = document.getElementById('link-voltar-login');
 
-  // Elementos do Perfil e Toast
   const btnEntrarNav = document.getElementById('btn-entrar-nav');
   const btnPerfilNav = document.getElementById('btn-perfil-nav');
   const avatarImgNav = document.getElementById('avatar-img-nav');
   const toastSucesso = document.getElementById('toast-sucesso');
   const toastMensagem = document.getElementById('toast-mensagem');
 
-  // --- 1. FUNÇÃO DE TOAST (MENSAGEM FLUTUANTE) ---
   window.mostrarToast = function(mensagem) {
     if (!toastSucesso) return;
     if (toastMensagem) toastMensagem.innerText = mensagem;
@@ -45,7 +43,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 3500);
   };
 
-  // --- 2. ATUALIZAR ESTADO DE AUTENTICAÇÃO DA NAVBAR ---
   function atualizarInterfaceUsuario() {
     const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
 
@@ -61,10 +58,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // Executa na inicialização da página
   atualizarInterfaceUsuario();
 
-  // --- 3. LOGICA DO MODAL ---
   window.abrirModalAuth = function(abaInicial = 'login') {
     if (!modalAuth) return;
     modalAuth.classList.add('ativo');
@@ -127,25 +122,21 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // Alternar visualização da senha (Olho) com Delegação de Eventos
   document.addEventListener('click', function(e) {
     const botaoToggle = e.target.closest('.btn-toggle-senha');
     if (!botaoToggle) return;
 
     e.preventDefault();
 
-    // Encontra a caixa .input-com-icone onde o botão está inserido
     const containerInput = botaoToggle.closest('.input-com-icone');
     if (!containerInput) return;
 
     const inputSenha = containerInput.querySelector('input');
     if (!inputSenha) return;
 
-    // Alterna o tipo do campo entre 'password' e 'text'
     const eSenha = inputSenha.type === 'password';
     inputSenha.type = eSenha ? 'text' : 'password';
 
-    // Adiciona/remove a classe que alterna o ícone do olho no CSS
     botaoToggle.classList.toggle('senha-visivel', eSenha);
   });
 
@@ -166,7 +157,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 450);
   }
 
-  // --- 4. FORMULÁRIO DE LOGIN ---
   const formLogin = document.getElementById('form-login');
   const btnLoginSubmit = document.getElementById('btn-login-submit');
 
@@ -208,14 +198,13 @@ document.addEventListener('DOMContentLoaded', function() {
         localStorage.setItem('usuarioLogado', JSON.stringify(usuarioAutenticado));
         fecharModalAuth();
         atualizarInterfaceUsuario();
-        mostrarToast(`Bem-vinda(o) de volta, ${usuarioAutenticado.nome.split(' ')[0]}!`);
+        window.mostrarToast(`Bem-vinda(o) de volta, ${usuarioAutenticado.nome.split(' ')[0]}!`);
       } else {
         dispararErroBotao(btnLoginSubmit, [email, senha]);
       }
     });
   }
 
-  // --- 5. FORMULÁRIO DE CADASTRO ---
   const formCadastro = document.getElementById('form-cadastro');
   const btnCadastroSubmit = document.getElementById('btn-cadastro-submit');
 
@@ -253,11 +242,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
       fecharModalAuth();
       atualizarInterfaceUsuario();
-      mostrarToast('Conta criada com sucesso!');
+      window.mostrarToast('Conta criada com sucesso!');
     });
   }
 
-  // Redirecionamento Coleção
   document.addEventListener('click', function(e) {
     const linkColecao = e.target.closest('.links-navegacao a[href="HTML/colecao.html"], .coluna-links-rodape a[href="HTML/colecao.html"]');
     if (!linkColecao) return;
@@ -266,4 +254,71 @@ document.addEventListener('DOMContentLoaded', function() {
     const tipoUsuario = sessionStorage.getItem('tipoUsuario');
     window.location.href = (tipoUsuario === 'admin') ? 'HTML/colecaoADM.html' : 'HTML/colecao.html';
   });
+
+  const formContato = document.getElementById('form-contato-principal');
+  if (formContato) {
+    formContato.addEventListener('submit', function(e) {
+      e.preventDefault();
+      window.mostrarToast('Mensagem enviada! Em breve entraremos em contato.');
+      formContato.reset();
+    });
+  }
+
+  const formNewsletter = document.getElementById('form-newsletter-clube');
+  if (formNewsletter) {
+    formNewsletter.addEventListener('submit', function(e) {
+      e.preventDefault();
+      window.mostrarToast('Inscrição confirmada no Clube Maré Alta!');
+      formNewsletter.reset();
+    });
+  }
+
+  const conteudosInfo = {
+    faq: {
+      titulo: 'Perguntas Frequentes (FAQ)',
+      html: `
+        <p><strong>Qual o prazo de entrega?</strong><br>O prazo varia de 3 a 10 dias úteis conforme o seu CEP. Pedidos acima de R$ 299 têm frete grátis.</p>
+        <p><strong>As peças possuem proteção UV?</strong><br>Sim, todos os nossos biquínis, maiôs e sungas contam com tecnologia de proteção UV50+.</p>
+        <p><strong>Quais são as formas de pagamento?</strong><br>Aceitamos PIX com aprovação imediata e cartões de crédito em até 10x sem juros.</p>
+      `
+    },
+    trocas: {
+      titulo: 'Trocas e Devoluções',
+      html: `
+        <p><strong>Prazo para solicitação:</strong><br>Você tem até 7 dias corridos após o recebimento para solicitar devolução gratuita e até 30 dias para troca de tamanho.</p>
+        <p><strong>Condições da peça:</strong><br>O produto deve estar sem sinais de uso, com o protetor higiênico intacto e etiqueta original fixada.</p>
+        <p><strong>Como solicitar:</strong><br>Envie o número do seu pedido pelo nosso WhatsApp ou formulário de contato para receber o código de postagem reversa.</p>
+      `
+    }
+  };
+
+  const modalInfo = document.getElementById('modal-info-institucional');
+  const modalTitulo = document.getElementById('modal-info-titulo');
+  const modalConteudo = document.getElementById('modal-info-conteudo');
+  const btnFecharInfo = document.getElementById('fechar-modal-info');
+
+  document.addEventListener('click', function(e) {
+    const linkInfo = e.target.closest('[data-modal-info]');
+    if (!linkInfo) return;
+
+    e.preventDefault();
+    const chave = linkInfo.getAttribute('data-modal-info');
+    const dados = conteudosInfo[chave];
+    if (dados && modalInfo) {
+      modalTitulo.textContent = dados.titulo;
+      modalConteudo.innerHTML = dados.html;
+      modalInfo.classList.add('ativo');
+    }
+  });
+
+  if (btnFecharInfo && modalInfo) {
+    btnFecharInfo.addEventListener('click', function() {
+      modalInfo.classList.remove('ativo');
+    });
+    modalInfo.addEventListener('click', function(e) {
+      if (e.target === modalInfo) {
+        modalInfo.classList.remove('ativo');
+      }
+    });
+  }
 });
