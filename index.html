@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="CSS/mareAlta.css">
     
     <style>
-        /* Exemplares de Roupas */
         .secao-produtos { background-color: #141722; padding: 80px 20px; text-align: center; }
         .titulo-produtos { font-family: 'Playfair Display', serif; font-size: 36px; color: #ffffff; margin-bottom: 40px; }
         .destaque-dourado-italic { color: #E0BA79; font-style: italic; font-family: 'Playfair Display', serif; }
@@ -24,7 +23,6 @@
         .btn-comprar { width: 100%; background-color: #178195; color: #ffffff; border: none; padding: 12px; border-radius: 50px; font-weight: 600; cursor: pointer; transition: background-color 0.3s; }
         .btn-comprar:hover { background-color: #126373; }
 
-        /* Meu carrosselzinho Infinito e "Peek" */
         .secao-depoimentos { overflow: hidden; padding-bottom: 80px; }
         .carrossel-wrapper { 
             width: 100%; 
@@ -73,7 +71,6 @@
             <div class="acoes-navegacao">
                 <a href="#" class="botao-entrar" id="btn-entrar-nav">Entrar</a>
                 
-                <!-- Foto de Perfil (Invisível até o login) -->
                 <a href="HTML/perfil.html" class="btn-perfil-header" id="btn-perfil-nav" style="display: none;" title="Ver meu perfil">
                     <img src="https://ui-avatars.com/api/?name=Usuario&background=178195&color=fff" alt="Perfil" class="avatar-mini" id="avatar-img-nav">
                 </a>
@@ -122,7 +119,7 @@
         </div>
         <div class="botoes-destaque">
             <a href="#categorias" class="botao-principal">Ver coleção →</a>
-            <a href="#" class="botao-secundario">Novidades</a>
+            <a href="#produtos" class="botao-secundario">Novidades</a>
         </div>
     </section>
 
@@ -156,35 +153,35 @@
         <h2 class="titulo-produtos">Destaques da <span class="destaque-dourado-italic">Coleção</span></h2>
         <div class="grid-produtos">
             <div class="cartao-produto">
-                <img src="imgs/biqui-1.png" alt="Biquíni Coral Sunset">
+                <img src="imgs/biqui-1.png" alt="Maiô Estrela Degradê Azul">
                 <div class="info-produto">
-                    <h3>Biquíni Coral Sunset</h3>
-                    <p>R$ 189,90</p>
-                    <button class="btn-comprar">Ver Detalhes</button>
+                    <h3>Maiô Estrela Degradê Azul</h3>
+                    <p>R$ 239,90</p>
+                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html#feminino'">Ver Detalhes</button>
                 </div>
             </div>
             <div class="cartao-produto">
-                <img src="imgs/biqui-2.png" alt="Saída de Praia Boho">
+                <img src="imgs/biqui-2.png" alt="Biquíni Cortininha Sol Amarelo">
                 <div class="info-produto">
-                    <h3>Saída Boho Chic</h3>
-                    <p>R$ 229,90</p>
-                    <button class="btn-comprar">Ver Detalhes</button>
+                    <h3>Biquíni Cortininha Sol</h3>
+                    <p>R$ 159,90</p>
+                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html#feminino'">Ver Detalhes</button>
                 </div>
             </div>
             <div class="cartao-produto">
-                <img src="imgs/sunga-1.png" alt="Sunga Classic Navy">
+                <img src="imgs/sunga-1.png" alt="Short Praia Ilha Tropical">
                 <div class="info-produto">
-                    <h3>Sunga Classic Navy</h3>
+                    <h3>Short Praia Ilha Tropical</h3>
                     <p>R$ 149,90</p>
-                    <button class="btn-comprar">Ver Detalhes</button>
+                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html'">Ver Detalhes</button>
                 </div>
             </div>
             <div class="cartao-produto">
-                <img src="imgs/biqui-3.png" alt="Maiô Waves Turquesa">
+                <img src="imgs/biqui-3.png" alt="Conjunto 3 Peças Tricô Listrado">
                 <div class="info-produto">
-                    <h3>Maiô Waves Turquesa</h3>
-                    <p>R$ 259,90</p>
-                    <button class="btn-comprar">Ver Detalhes</button>
+                    <h3>Conjunto 3 Peças Tricô</h3>
+                    <p>R$ 329,90</p>
+                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html#feminino'">Ver Detalhes</button>
                 </div>
             </div>
         </div>
@@ -211,8 +208,8 @@
                     </div>
                 </div>
                 <div class="botoes-redes">
-                    <a href="#" class="botao-rede">Instagram</a>
-                    <a href="#" class="botao-rede">Whatsapp</a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="botao-rede">Instagram</a>
+                    <a href="https://wa.me/5534998123711?text=Olá!%20Vim%20pelo%20site%20da%20Maré%20Alta." target="_blank" rel="noopener noreferrer" class="botao-rede">Whatsapp</a>
                 </div>
             </div>
             <div class="coluna-formulario">
@@ -220,24 +217,24 @@
                     <h2>Entre em contato</h2>
                     <p>Estamos aqui para <span class="destaque-terracota">ajudar</span></p>
                 </div>
-                <form class="formulario-contato">
+                <form class="formulario-contato" id="form-contato-principal">
                     <div class="linha-dupla">
                         <div class="campo-outline">
                             <label for="nome">Nome</label>
-                            <input type="text" id="nome" name="nome">
+                            <input type="text" id="nome" name="nome" required>
                         </div>
                         <div class="campo-outline">
                             <label for="email">E-mail</label>
-                            <input type="email" id="email" name="email">
+                            <input type="email" id="email" name="email" required>
                         </div>
                     </div>
                     <div class="campo-preenchido">
                         <label for="assunto">Assunto</label>
-                        <input type="text" id="assunto" name="assunto">
+                        <input type="text" id="assunto" name="assunto" required>
                     </div>
                     <div class="campo-preenchido">
                         <label for="mensagem">Mensagem</label>
-                        <textarea id="mensagem" name="mensagem" rows="4"></textarea>
+                        <textarea id="mensagem" name="mensagem" rows="4" required></textarea>
                     </div>
                     <button type="submit" class="botao-enviar-mensagem">Enviar mensagem</button>
                 </form>
@@ -257,8 +254,8 @@
                 <div class="cartao-depoimento">
                     <div>
                         <div class="aspas-icone">“</div>
-                        <p class="texto-depoimento">Comprei o Biquíni Coral Sunset e me apaixonei! A qualidade do tecido é incrível, não desbotou nada. Com certeza comprarei mais peças.</p>
-                        <span class="meta-produto">Biquíni Coral Sunset</span>
+                        <p class="texto-depoimento">Comprei o Biquíni Cortininha Sol e me apaixonei! A qualidade do tecido é incrível, não desbotou nada. Com certeza comprarei mais peças.</p>
+                        <span class="meta-produto">Biquíni Cortininha Sol Amarelo</span>
                         <div class="estrelas">★★★★★</div>
                         <div class="linha-divisor-cartao"></div>
                     </div>
@@ -273,8 +270,8 @@
                 <div class="cartao-depoimento">
                     <div>
                         <div class="aspas-icone">“</div>
-                        <p class="texto-depoimento">A saída de praia Boho chegou superbem embalada. A modelagem é perfeita e o tecido flui lindamente. Me sinto uma deusa na praia!</p>
-                        <span class="meta-produto">Saída de Praia Boho</span>
+                        <p class="texto-depoimento">O conjunto de 3 peças em tricô chegou superbem embalado. A modelagem é perfeita e o tecido flui lindamente. Me sinto uma deusa na praia!</p>
+                        <span class="meta-produto">Conjunto 3 Peças Tricô Listrado</span>
                         <div class="estrelas">★★★★★</div>
                         <div class="linha-divisor-cartao"></div>
                     </div>
@@ -289,8 +286,8 @@
                 <div class="cartao-depoimento">
                     <div>
                         <div class="aspas-icone">“</div>
-                        <p class="texto-depoimento">Atendimento nota 10, entrega rápida. O Maiô Turquesa valoriza demais a silhueta. Já indiquei para todas as amigas!</p>
-                        <span class="meta-produto">Maiô Waves Turquesa</span>
+                        <p class="texto-depoimento">Atendimento nota 10, entrega rápida. O Maiô Estrela Degradê valoriza demais a silhueta. Já indiquei para todas as amigas!</p>
+                        <span class="meta-produto">Maiô Estrela Degradê Azul</span>
                         <div class="estrelas">★★★★★</div>
                         <div class="linha-divisor-cartao"></div>
                     </div>
@@ -305,8 +302,8 @@
                 <div class="cartao-depoimento">
                     <div>
                         <div class="aspas-icone">“</div>
-                        <p class="texto-depoimento">Comprei uma sunga e camisa de linho. Caimento perfeito, tecido leve. Finalmente moda praia masculina de respeito!</p>
-                        <span class="meta-produto">Sunga Classic Navy</span>
+                        <p class="texto-depoimento">Comprei o short ilha tropical e uma sunga. Caimento perfeito, tecido leve. Finalmente moda praia masculina de respeito!</p>
+                        <span class="meta-produto">Short Praia Ilha Tropical</span>
                         <div class="estrelas">★★★★★</div>
                         <div class="linha-divisor-cartao"></div>
                     </div>
@@ -322,7 +319,7 @@
                     <div>
                         <div class="aspas-icone">“</div>
                         <p class="texto-depoimento">A qualidade e o conforto dos biquínis me surpreenderam demais. Recomendo de olhos fechados.</p>
-                        <span class="meta-produto">Conjunto Floral</span>
+                        <span class="meta-produto">Biquíni Azulejo Português</span>
                         <div class="estrelas">★★★★★</div>
                         <div class="linha-divisor-cartao"></div>
                     </div>
@@ -342,7 +339,7 @@
                 <h3>Entre para o clube <span class="destaque-dourado-clube">Mare Alta</span></h3>
                 <p>Receba novidades e promoções exclusivas.</p>
             </div>
-            <form class="formulario-newsletter" onsubmit="event.preventDefault();">
+            <form class="formulario-newsletter" id="form-newsletter-clube">
                 <input type="email" class="campo-email-clube" placeholder="Seu @gmail.com" required>
                 <button type="submit" class="botao-assinar-clube">Assinar</button>
             </form>
@@ -373,17 +370,17 @@
                 <div class="coluna-links-rodape">
                     <h4>Categorias</h4>
                     <ul>
-                        <li><a href="#categorias">Biquínis</a></li>
-                        <li><a href="#categorias">Maiôs</a></li>
-                        <li><a href="#categorias">Saídas de praia</a></li>
-                        <li><a href="#categorias">Acessórios</a></li>
+                        <li><a href="HTML/colecao.html#feminino">Biquínis</a></li>
+                        <li><a href="HTML/colecao.html#feminino">Maiôs</a></li>
+                        <li><a href="HTML/colecao.html">Bermudas</a></li>
+                        <li><a href="HTML/colecao.html">Sungas</a></li>
                     </ul>
                 </div>
                 <div class="coluna-links-rodape">
                     <h4>Atendimento</h4>
                     <ul>
-                        <li><a href="#contato">FAQ</a></li>
-                        <li><a href="#contato">Trocas e devoluções</a></li>
+                        <li><a href="#" data-modal-info="faq">FAQ</a></li>
+                        <li><a href="#" data-modal-info="trocas">Trocas e devoluções</a></li>
                         <li><a href="HTML/rastreio.html">Rastrear pedido</a></li>
                         <li><a href="#contato">Fale conosco</a></li>
                     </ul>
@@ -447,7 +444,6 @@
                 </div>
             </div>
 
-            <!-- ABA 2: CADASTRO -->
             <div class="conteudo-aba" id="tab-cadastro">
                 <div class="cabecalho-modal">
                     <h2>Crie sua conta</h2>
@@ -521,7 +517,14 @@
         </div>
     </div>
 
-    <!-- Carrossel infinito btw -->
+    <div id="modal-info-institucional" class="modal-info-overlay" aria-hidden="true">
+        <div class="modal-info-box">
+            <button type="button" class="modal-info-fechar" id="fechar-modal-info" aria-label="Fechar">×</button>
+            <h3 id="modal-info-titulo"></h3>
+            <div id="modal-info-conteudo"></div>
+        </div>
+    </div>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const track = document.getElementById('track-depoimentos');
@@ -579,7 +582,7 @@
             setInterval(proximoSlide, 3500);
         });
     </script>
-    <!-- Toast de Notificação de Sucesso -->
+
     <div id="toast-sucesso" class="toast-notificacao">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E0BA79" stroke-width="2.5">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
