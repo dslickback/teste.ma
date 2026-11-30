@@ -1,3 +1,27 @@
+window.abrirModalADM = function() {
+    const modal = document.getElementById("productModal");
+    if (modal) {
+        modal.classList.add("active");
+        modal.style.opacity = "1";
+        modal.style.visibility = "visible";
+        modal.style.pointerEvents = "auto";
+    }
+};
+
+window.fecharModalADM = function() {
+    const modal = document.getElementById("productModal");
+    const form = document.getElementById("addProductForm");
+    if (modal) {
+        modal.classList.remove("active");
+        modal.style.opacity = "";
+        modal.style.visibility = "";
+        modal.style.pointerEvents = "";
+    }
+    if (form) {
+        form.reset();
+    }
+};
+
 document.addEventListener("DOMContentLoaded", async () => {
     function renderIcons() {
         if (typeof lucide !== "undefined" && lucide.createIcons) {
@@ -5,9 +29,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    let dadosBanco = JSON.parse(localStorage.getItem("mare_alta_db"));
+    let dadosBanco = null;
+    try {
+        dadosBanco = JSON.parse(localStorage.getItem("mare_alta_db"));
+    } catch (e) {
+        dadosBanco = null;
+    }
 
-    if (!dadosBanco) {
+    if (!dadosBanco || !Array.isArray(dadosBanco.Produto)) {
         try {
             const response = await fetch("../JSON/produtos.json");
             const data = await response.json();
@@ -16,6 +45,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         } catch (error) {
             dadosBanco = { Produto: [], Categoria: [] };
         }
+    }
+
+    if (!Array.isArray(dadosBanco.Categoria)) {
+        dadosBanco.Categoria = [];
     }
 
     const configuracoes = {
@@ -41,6 +74,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const footerCategories = document.getElementById("footerCategories");
     const genderBtns = document.querySelectorAll(".gender-btn");
 
+    const modal = document.getElementById("productModal");
+    const closeBtn = document.getElementById("closeModalBtn");
+    const cancelBtn = document.getElementById("cancelModalBtn");
+    const form = document.getElementById("addProductForm");
+    const selectCat = document.getElementById("pCat");
+
     let generoAtual = window.location.hash === "#feminino" ? "feminino" : "masculino";
     let filtroAtual = "Todos";
     let mostrandoTodos = false;
@@ -52,6 +91,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function formatarMoeda(valor) {
         return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function normalizarTextoPreco(valorDigitado) {
+        const limpo = String(valorDigitado || "").trim();
+        if (!limpo) return "";
+        if (limpo.toUpperCase().startsWith("R$")) return limpo;
+        const num = converterPreco(limpo);
+        return num > 0 ? formatarMoeda(num) : `R$ ${limpo}`;
     }
 
     function gerarSeloEDetalhesPreco(precoStr, antigoStr) {
@@ -105,13 +152,82 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function obterNomeCategoria(codCat) {
-        const cat = dadosBanco.Categoria.find(c => c.cod_cat === codCat);
+        const cat = dadosBanco.Categoria.find(c => Number(c.cod_cat) === Number(codCat));
         return cat ? cat.nome_cat : "Geral";
     }
 
     function salvarEAtualizar() {
         localStorage.setItem("mare_alta_db", JSON.stringify(dadosBanco));
         renderProdutos();
+    }
+
+    function atualizarCategoriasModal() {
+        if (!selectCat) return;
+        selectCat.innerHTML = configuracoes[generoAtual].categorias
+            .filter(cat => cat !== "Todos")
+            .map(cat => `<option value="${cat}">${cat}</option>`)
+            .join("");
+    }
+
+    window.abrirModalADM = function() {
+        if (!modal) return;
+        atualizarCategoriasModal();
+        modal.classList.add("active");
+    };
+
+    if (closeBtn) closeBtn.addEventListener("click", window.fecharModalADM);
+    if (cancelBtn) cancelBtn.addEventListener("click", window.fecharModalADM);
+
+    if (modal) {
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) {
+                window.fecharModalADM();
+            }
+        });
+    }
+
+    if (form) {
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const nomeCatSelecionada = selectCat ? selectCat.value : "Geral";
+            let catObj = dadosBanco.Categoria.find(c => c.nome_cat === nomeCatSelecionada);
+
+            if (!catObj) {
+                catObj = { cod_cat: Date.now(), nome_cat: nomeCatSelecionada };
+                dadosBanco.Categoria.push(catObj);
+            }
+
+            const novasCores = Array.from(form.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+            const inputImg = document.getElementById("pImg").value.trim();
+            const nomeProduto = document.getElementById("pNome").value.trim();
+            const precoFormatado = normalizarTextoPreco(document.getElementById("pPreco").value);
+            const antigoFormatado = normalizarTextoPreco(document.getElementById("pAntigo").value);
+
+            let caminhoImagem = inputImg;
+            if (!inputImg.startsWith("http") && !inputImg.startsWith("../imgs/") && !inputImg.startsWith("imgs/") && !inputImg.startsWith("data:")) {
+                caminhoImagem = `../imgs/${inputImg}`;
+            }
+
+            const novoProduto = {
+                cod_prod: Date.now(),
+                nome_prod: nomeProduto,
+                preco_prod: precoFormatado,
+                preco_antigo_prod: antigoFormatado,
+                descricao_prod: "",
+                tamanho_prod: "M",
+                cor_prod: novasCores[0] || "Preto",
+                genero: generoAtual,
+                cod_cat: catObj.cod_cat,
+                img: caminhoImagem,
+                cores: novasCores.length > 0 ? novasCores : ["black"]
+            };
+
+            dadosBanco.Produto.unshift(novoProduto);
+            window.fecharModalADM();
+            salvarEAtualizar();
+            exibirToastADM(`${nomeProduto} publicada na coleção!`);
+        });
     }
 
     function criarTags() {
@@ -156,11 +272,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         const visiveis = filtrados.slice(0, limite);
 
         const addCardHTML = `
-            <article class="add-product-card" id="openAddModalBtn">
-                <div class="add-icon-circle">
+            <article class="add-product-card" id="openAddModalBtn" onclick="window.abrirModalADM()" style="cursor:pointer;position:relative;z-index:20;">
+                <div class="add-icon-circle" style="pointer-events:none;">
                     <i data-lucide="plus"></i>
                 </div>
-                <span class="add-product-text">Adicionar Peça</span>
+                <span class="add-product-text" style="pointer-events:none;">Adicionar Peça</span>
             </article>
         `;
 
@@ -213,7 +329,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         ativarCores();
-        ativarModalLojista();
         renderIcons();
     }
 
@@ -226,66 +341,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 dot.classList.add("active");
             });
         });
-    }
-
-    function ativarModalLojista() {
-        const openBtn = document.getElementById("openAddModalBtn");
-        const modal = document.getElementById("productModal");
-        const closeBtn = document.getElementById("closeModalBtn");
-        const cancelBtn = document.getElementById("cancelModalBtn");
-        const form = document.getElementById("addProductForm");
-        const selectCat = document.getElementById("pCat");
-
-        if (!modal || !form) return;
-
-        if (selectCat) {
-            selectCat.innerHTML = configuracoes[generoAtual].categorias
-                .filter(cat => cat !== "Todos")
-                .map(cat => `<option value="${cat}">${cat}</option>`)
-                .join("");
-        }
-
-        function abrir() { modal.classList.add("active"); }
-        function fechar() { modal.classList.remove("active"); form.reset(); }
-
-        if (openBtn) openBtn.addEventListener("click", abrir);
-        if (closeBtn) closeBtn.addEventListener("click", fechar);
-        if (cancelBtn) cancelBtn.addEventListener("click", fechar);
-
-        form.onsubmit = (e) => {
-            e.preventDefault();
-
-            const nomeCatSelecionada = document.getElementById("pCat").value;
-            let catObj = dadosBanco.Categoria.find(c => c.nome_cat === nomeCatSelecionada);
-            
-            if (!catObj) {
-                catObj = { cod_cat: Date.now(), nome_cat: nomeCatSelecionada };
-                dadosBanco.Categoria.push(catObj);
-            }
-
-            const novasCores = Array.from(form.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
-            const inputImg = document.getElementById("pImg").value.trim();
-            const nomeProduto = document.getElementById("pNome").value.trim();
-
-            const novoProduto = {
-                cod_prod: Date.now(),
-                nome_prod: nomeProduto,
-                preco_prod: document.getElementById("pPreco").value.trim(),
-                preco_antigo_prod: document.getElementById("pAntigo").value.trim(),
-                descricao_prod: "",
-                tamanho_prod: "M",
-                cor_prod: novasCores[0] || "Preto",
-                genero: generoAtual,
-                cod_cat: catObj.cod_cat,
-                img: inputImg.startsWith("http") || inputImg.startsWith("../imgs/") || inputImg.startsWith("imgs/") ? inputImg : `../imgs/${inputImg}`,
-                cores: novasCores.length > 0 ? novasCores : ["black"]
-            };
-
-            dadosBanco.Produto.unshift(novoProduto);
-            fechar();
-            salvarEAtualizar();
-            exibirToastADM(`${nomeProduto} publicada na coleção!`);
-        };
     }
 
     function trocarGenero(novoGenero) {
