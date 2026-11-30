@@ -844,3 +844,41 @@ body.feminino .section-title em {
   background-color: #D95B43;
   color: #ffffff;
 }
+
+
+.size-selector {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.size-label {
+    font-size: 11px;
+    color: #777;
+    margin-right: 2px;
+}
+
+.size-btn {
+    border: 1px solid #d5d0c5;
+    background: #fff;
+    color: #333;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.size-btn:hover {
+    border-color: var(--banner-green);
+    color: var(--banner-green);
+}
+
+.size-btn.active {
+    background: var(--banner-green);
+    border-color: var(--banner-green);
+    color: #fff;
+    font-weight: 600;
+}
