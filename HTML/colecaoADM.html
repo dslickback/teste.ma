@@ -17,7 +17,7 @@
 <header class="top-header">
     <div class="header-container">
       <div class="brand">
-        <a href="html/index.html" class="brand-link">
+        <a href="../index.html" class="brand-link">
             <img src="../imgs/meunome.png" alt="Maré Alta Logo" class="header-logo-img"
                  onerror="this.style.display='none'">
             <span class="brand-name">Maré Alta</span>
@@ -31,7 +31,7 @@
         </div>
 
         <div class="header-icons">
-          <a href="html/carrinho.html" class="icon-btn" aria-label="Sacola de compras">
+          <a href="carrinho.html" class="icon-btn" aria-label="Sacola de compras">
             <i data-lucide="shopping-bag"></i>
         </a>
             <button class="icon-btn" id="menuToggle" aria-label="Abrir menu">
@@ -42,13 +42,17 @@
 
     <nav class="nav-menu-dropdown" id="navMenu">
       <ul>
-          <li><a href="index.html">Início</a></li>
-          <li><a href="html/Sobre.html">Sobre</a></li>
-          <li><a href="html/contato.html">Contato</a></li>
+          <li><a href="../index.html">Início</a></li>
+          <li><a href="Sobre.html">Sobre</a></li>
+          <li><a href="../index.html#contato">Contato</a></li>
       </ul>
   </nav>
 </header>
+
 <section class="hero-banner" id="inicio">
+    <img src="../imgs/flor- girassol.png" alt="" class="hero-shape flor-right feminino-only">
+    <img src="../imgs/baleia-1.png" alt="" class="hero-shape cardume-circulo-left masculino-only">
+
     <div class="banner-content">
         <div class="gender-toggle">
             <button class="gender-btn" data-gender="feminino">
@@ -70,10 +74,8 @@
 </section>
 
 <main class="collection-container" id="colecao">
-  <img src="../imgs/flor- girassol.png" alt="" class="hero-shape flor-right feminino-only">
-  <img src="../imgs/baleia-1.png" alt="" class="hero-shape cardume-circulo-left masculino-only">
     <div class="filter-header">
-        <span class="section-tag">Coleção 2026</span>
+        <span class="section-tag">Coleção 2027</span>
         <h2 class="section-title">Peças que <em>brilham</em><br>no verão</h2>
 
         <div class="filter-tags" id="filterTags"></div>
@@ -148,7 +150,6 @@
   </div>
 </footer>
 
-
 <div class="modal-overlay" id="productModal">
   <div class="modal-container">
     <div class="modal-header">
@@ -160,7 +161,6 @@
       <div class="form-group">
         <label for="pCat">Categoria</label>
         <select id="pCat" required class="form-control">
-
         </select>
       </div>
 
@@ -169,7 +169,7 @@
         <input
           type="text"
           id="pNome"
-          placeholder="Ex: Bermuda Thiago Azul"
+          placeholder="Ex: Bermuda Praia Ilha Tropical"
           required
           class="form-control"
         />
@@ -181,7 +181,7 @@
           <input
             type="text"
             id="pPreco"
-            placeholder="Ex: R$ 159"
+            placeholder="Ex: R$ 159,90"
             required
             class="form-control"
           />
@@ -191,18 +191,18 @@
           <input
             type="text"
             id="pAntigo"
-            placeholder="Ex: R$ 219"
+            placeholder="Ex: R$ 219,90"
             class="form-control"
           />
         </div>
       </div>
 
       <div class="form-group">
-        <label for="pImg">URL da Imagem</label>
+        <label for="pImg">Imagem (URL ou nome do arquivo)</label>
         <input
-          type="url"
+          type="text"
           id="pImg"
-          placeholder="https://sua-imagem.com/foto.jpg"
+          placeholder="Ex: biqui-1.png ou https://..."
           required
           class="form-control"
         />
@@ -230,6 +230,7 @@
     </form>
   </div>
 </div>
+
 <script src="../JS/colecaoADM.js"></script>
 <script src="../JS/perfil-global.js"></script>
 </body>
