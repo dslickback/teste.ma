@@ -4,7 +4,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             lucide.createIcons();
         }
     }
-    
 
     let dadosBanco = JSON.parse(localStorage.getItem("mare_alta_db"));
 
@@ -15,7 +14,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             dadosBanco = data.Mare_Alta;
             localStorage.setItem("mare_alta_db", JSON.stringify(dadosBanco));
         } catch (error) {
-            console.error("Erro ao carregar o JSON:", error);
             dadosBanco = { Produto: [], Categoria: [] };
         }
     }
@@ -24,12 +22,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         masculino: {
             titulo: "Masculina",
             descricao: "Bermudas, sungas, camisas e kits para curtir o mar com estilo",
-            categorias: ["Todos", "Bermuda", "Sunga", "Kit", "Acessórios"]
+            categorias: ["Todos", "Bermuda", "Sunga", "Camisa", "Kit", "Acessórios"]
         },
         feminino: {
             titulo: "Feminina",
             descricao: "Biquínis, maiôs, saídas e peças leves para viver o verão com estilo",
-            categorias: ["Todos", "Biquíni", "Maiô", "Saída de Praia", "Kit", "Acessórios"]
+            categorias: ["Todos", "Biquíni", "Maiô", "Saída de Praia", "Vestido", "Kit", "Acessórios"]
         }
     };
 
@@ -43,9 +41,68 @@ document.addEventListener("DOMContentLoaded", async () => {
     const footerCategories = document.getElementById("footerCategories");
     const genderBtns = document.querySelectorAll(".gender-btn");
 
-    let generoAtual = "masculino";
+    let generoAtual = window.location.hash === "#feminino" ? "feminino" : "masculino";
     let filtroAtual = "Todos";
     let mostrandoTodos = false;
+
+    function converterPreco(textoPreco) {
+        if (!textoPreco) return 0;
+        return parseFloat(String(textoPreco).replace("R$", "").replace(/\./g, "").replace(",", ".").trim()) || 0;
+    }
+
+    function formatarMoeda(valor) {
+        return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function gerarSeloEDetalhesPreco(precoStr, antigoStr) {
+        const atual = converterPreco(precoStr);
+        const antigo = converterPreco(antigoStr);
+        const parcela = atual > 0 ? formatarMoeda(atual / 10) : "R$ 0,00";
+
+        let badgeHtml = `<span class="badge-colecao badge-novo">Novo</span>`;
+        if (antigo > atual && atual > 0) {
+            const desconto = Math.round(((antigo - atual) / antigo) * 100);
+            badgeHtml = `<span class="badge-colecao badge-desconto">-${desconto}%</span>`;
+        }
+
+        return {
+            badgeHtml,
+            parcelaTexto: `ou 10x de ${parcela} sem juros`
+        };
+    }
+
+    function exibirToastADM(mensagem) {
+        let toast = document.getElementById("toast-sucesso");
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "toast-sucesso";
+            toast.style.cssText = "position:fixed;top:30px;right:30px;background-color:#0A436C;color:#ffffff;padding:16px 26px;border-radius:50px;box-shadow:0 10px 30px rgba(0,0,0,0.3);display:flex;align-items:center;gap:12px;z-index:10000;transform:translateY(-120px);opacity:0;pointer-events:none;transition:transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275),opacity 0.4s ease;border:1px solid #178195;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:500;";
+            toast.innerHTML = `
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E0BA79" stroke-width="2.5">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <span id="toast-mensagem"></span>
+            `;
+            document.body.appendChild(toast);
+        }
+
+        const toastMsg = toast.querySelector("#toast-mensagem");
+        if (toastMsg) {
+            toastMsg.textContent = mensagem;
+        }
+
+        toast.style.transform = "translateY(0)";
+        toast.style.opacity = "1";
+        toast.style.pointerEvents = "auto";
+
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => {
+            toast.style.transform = "translateY(-120px)";
+            toast.style.opacity = "0";
+            toast.style.pointerEvents = "none";
+        }, 3500);
+    }
 
     function obterNomeCategoria(codCat) {
         const cat = dadosBanco.Categoria.find(c => c.cod_cat === codCat);
@@ -58,6 +115,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function criarTags() {
+        if (!filterTags) return;
         filterTags.innerHTML = "";
         configuracoes[generoAtual].categorias.forEach(categoria => {
             const button = document.createElement("button");
@@ -81,7 +139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function renderProdutos() {
-        const busca = searchInput.value.trim().toLowerCase();
+        const busca = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
         let filtrados = dadosBanco.Produto.filter(produto => {
             const nomeCategoria = obterNomeCategoria(produto.cod_cat);
@@ -108,9 +166,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const produtosHTML = visiveis.map(produto => {
             const nomeCategoria = obterNomeCategoria(produto.cod_cat);
+            const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco_prod, produto.preco_antigo_prod);
             return `
             <article class="product-card">
                 <div class="image-wrapper">
+                    ${badgeHtml}
                     <img src="${produto.img}" alt="${produto.nome_prod}" loading="lazy" onerror="this.src='https://placehold.co/600x800/e2e8f0/1e293b?text=Sem+Imagem'">
                 </div>
                 <div class="card-info">
@@ -124,6 +184,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <div class="price-container">
                             <span class="current-price">${produto.preco_prod}</span>
                             <span class="old-price">${produto.preco_antigo_prod || ""}</span>
+                            <span class="installment-text">${parcelaTexto}</span>
                         </div>
                         <div class="color-options">
                             ${criarCores(produto.cores)}
@@ -134,7 +195,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             `;
         }).join("");
 
-        grid.innerHTML = addCardHTML + produtosHTML;
+        if (grid) {
+            grid.innerHTML = addCardHTML + produtosHTML;
+        }
 
         if (emptyState) {
             emptyState.classList.toggle("visible", filtrados.length === 0 && filtroAtual !== "Todos");
@@ -201,13 +264,14 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
 
             const novasCores = Array.from(form.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
-            const inputImg = document.getElementById("pImg").value;
+            const inputImg = document.getElementById("pImg").value.trim();
+            const nomeProduto = document.getElementById("pNome").value.trim();
 
             const novoProduto = {
                 cod_prod: Date.now(),
-                nome_prod: document.getElementById("pNome").value,
-                preco_prod: document.getElementById("pPreco").value,
-                preco_antigo_prod: document.getElementById("pAntigo").value,
+                nome_prod: nomeProduto,
+                preco_prod: document.getElementById("pPreco").value.trim(),
+                preco_antigo_prod: document.getElementById("pAntigo").value.trim(),
                 descricao_prod: "",
                 tamanho_prod: "M",
                 cor_prod: novasCores[0] || "Preto",
@@ -220,6 +284,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             dadosBanco.Produto.unshift(novoProduto);
             fechar();
             salvarEAtualizar();
+            exibirToastADM(`${nomeProduto} publicada na coleção!`);
         };
     }
 
@@ -287,7 +352,5 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    criarTags();
-    renderProdutos();
-    atualizarFooter();
+    trocarGenero(generoAtual);
 });
