@@ -955,3 +955,28 @@ body.feminino .section-title em {
     z-index: 25;
     pointer-events: auto !important;
   }
+
+  .badge-colecao {
+    position: absolute;
+    top: 14px;
+    padding: 5px 11px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  }
+  
+  .badge-novo {
+    left: 14px;
+    background-color: #0A436C;
+    color: #E0BA79;
+  }
+  
+  .badge-desconto {
+    right: 14px;
+    background-color: #D95B43;
+    color: #ffffff;
+  }
