@@ -58,6 +58,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     let filtroAtual = "Todos";
     let mostrandoTodos = false;
 
+    function converterPreco(textoPreco) {
+        if (!textoPreco) return 0;
+        return parseFloat(String(textoPreco).replace("R$", "").replace(/\./g, "").replace(",", ".").trim()) || 0;
+    }
+
+    function formatarMoeda(valor) {
+        return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function gerarSeloEDetalhesPreco(precoStr, antigoStr) {
+        const atual = converterPreco(precoStr);
+        const antigo = converterPreco(antigoStr);
+        const parcela = atual > 0 ? formatarMoeda(atual / 10) : "R$ 0,00";
+
+        let badgeHtml = `<span class="badge-colecao badge-novo">Novo</span>`;
+        if (antigo > atual && atual > 0) {
+            const desconto = Math.round(((antigo - atual) / antigo) * 100);
+            badgeHtml = `<span class="badge-colecao badge-desconto">-${desconto}%</span>`;
+        }
+
+        return {
+            badgeHtml,
+            parcelaTexto: `ou 10x de ${parcela} sem juros`
+        };
+    }
+
     function obterNomeCategoria(codCat) {
         if (!dadosBanco || !dadosBanco.Categoria) return null;
         const cat = dadosBanco.Categoria.find(c => c.cod_cat === codCat);
@@ -122,39 +148,44 @@ document.addEventListener("DOMContentLoaded", async () => {
         const visiveis = filtrados.slice(0, limite);
 
         if (grid) {
-            grid.innerHTML = visiveis.map(produto => `
-            <article class="product-card">
-                <div class="image-wrapper">
-                    <img src="${produto.img}" alt="${produto.nome}" loading="lazy"
-                         onerror="this.src='https://placehold.co/600x800/e2e8f0/1e293b?text=Sem+Imagem'">
-                </div>
-        
-                <div class="card-info">
-                    <span class="category-label">${produto.cat}</span>
-                    <h3 class="product-title">${produto.nome}</h3>
-        
-                    <div class="rating">
-                        <span class="stars">★★★★★</span>
-                        <span class="score">4.9 (120)</span>
+            grid.innerHTML = visiveis.map(produto => {
+                const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco, produto.antigo);
+                return `
+                <article class="product-card">
+                    <div class="image-wrapper">
+                        ${badgeHtml}
+                        <img src="${produto.img}" alt="${produto.nome}" loading="lazy"
+                             onerror="this.src='https://placehold.co/600x800/e2e8f0/1e293b?text=Sem+Imagem'">
                     </div>
-        
-                    <div class="card-footer">
-                        <div class="price-container">
-                            <span class="current-price">${produto.preco}</span>
-                            <span class="old-price">${produto.antigo}</span>
+            
+                    <div class="card-info">
+                        <span class="category-label">${produto.cat}</span>
+                        <h3 class="product-title">${produto.nome}</h3>
+            
+                        <div class="rating">
+                            <span class="stars">★★★★★</span>
+                            <span class="score">4.9 (120)</span>
                         </div>
-        
-                        <div class="color-options">
-                            ${criarCores(produto.cores)}
+            
+                        <div class="card-footer">
+                            <div class="price-container">
+                                <span class="current-price">${produto.preco}</span>
+                                <span class="old-price">${produto.antigo}</span>
+                                <span class="installment-text">${parcelaTexto}</span>
+                            </div>
+            
+                            <div class="color-options">
+                                ${criarCores(produto.cores)}
+                            </div>
                         </div>
+            
+                        <button class="btn-add-cart" onclick="adicionarAoCarrinho('${produto.nome}', '${produto.preco}', '${produto.img}')">
+                            Adicionar ao Carrinho
+                        </button>
                     </div>
-        
-                    <button class="btn-add-cart" onclick="adicionarAoCarrinho('${produto.nome}', '${produto.preco}', '${produto.img}')">
-                        Adicionar ao Carrinho
-                    </button>
-                </div>
-            </article>
-        `).join("");
+                </article>
+                `;
+            }).join("");
         }
 
         if (emptyState) {
@@ -212,7 +243,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.adicionarAoCarrinho = function(nome, preco, img) {
         let carrinho = JSON.parse(localStorage.getItem("mare_alta_carrinho")) || [];
         
-        const precoNumerico = parseFloat(preco.replace("R$", "").replace(/\./g, "").replace(",", ".").trim()) || 100.00;
+        const precoNumerico = converterPreco(preco) || 100.00;
 
         const itemExistente = carrinho.find(item => item.nome === nome && item.tamanho === "M");
         if (itemExistente) {
