@@ -250,53 +250,29 @@ body.feminino .btn-add-cart {
     position: relative;
 }
 
-/* REGRAS DAS IMAGENS DE FUNDO */
 .hero-shape {
     position: absolute;
     pointer-events: none;
     object-fit: contain;
     z-index: 1;
-    transition: opacity 0.3s ease;
+    user-select: none;
+    transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
-/* 1. CARDUMES EM CÍRCULO */
 .cardume-circulo-left {
-    width: 650px;
+    width: clamp(240px, 30vw, 440px);
     height: auto;
-    left: -60px;
-    top: 35%;
-    transform: translateY(-55%) scaleX(-1) rotate(0deg);
-}
-
-body.feminino .hero-shape {
-    display: none;
-}
-
-/* RESPONSIVIDADE */
-@media (max-width: 1100px) {
-    .cardume-novo-left,
-    .cardume-novo-right {
-        display: none;
-    }
-}
-
-@media (max-width: 600px) {
-    .cardume-circulo-left {
-        width: 140px;
-        left: -40px;
-    }
-    .cardume-circulo-right {
-        width: 140px;
-        right: -40px;
-    }
+    left: clamp(-40px, -1vw, 20px);
+    top: 50%;
+    transform: translateY(-48%) scaleX(-1);
 }
 
 .flor-right {
-    width: 500px;
+    width: clamp(220px, 26vw, 390px);
     height: auto;
-    right: -20px;
-    top: 35%;
-    transform: translateY(-50%) scaleX(-1) rotate(-180deg);
+    right: clamp(-30px, 0vw, 20px);
+    top: 50%;
+    transform: translateY(-50%) rotate(0deg);
 }
 
 body:not(.feminino) .feminino-only {
@@ -309,60 +285,27 @@ body.feminino .masculino-only {
 
 body.feminino .feminino-only {
     display: block !important;
+}
+
+@media (max-width: 1024px) {
+    .cardume-circulo-left {
+        width: 230px;
+        left: -45px;
+        opacity: 0.75;
+    }
+
+    .flor-right {
+        width: 210px;
+        right: -45px;
+        opacity: 0.75;
+    }
 }
 
 @media (max-width: 768px) {
-    .flor-left, .flor-right {
-        width: 130px;
-    }
-}
-
-.flor-hibisco-left {
-    width: 200px;
-    height: auto;
-    left: 20%;  
-    top: 105px;        
-    bottom: -15px;     
-    opacity: 0.85;
-    transition: opacity 0.3s ease;
-}
-
-.flor-hibisco-right {
-    width: 200px;
-    height: auto;
-    right: 20%;        
-    top: 15px;          
-    transform: scaleX(-1); 
-    opacity: 0.85;
-    transition: opacity 0.3s ease;
-}
-
-body:not(.feminino) .feminino-only {
-    display: none !important;
-}
-
-body.feminino .masculino-only {
-    display: none !important;
-}
-
-body.feminino .feminino-only {
-    display: block !important;
-}
-
-@media (max-width: 1100px) {
-    .flor-hibisco-left,
-    .flor-hibisco-right {
+    .cardume-circulo-left,
+    .flor-right {
         display: none !important;
     }
-}
-
-.banner-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    z-index: 2;
-    max-width: 700px;
 }
 
 .gender-toggle {
