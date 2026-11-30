@@ -18,11 +18,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   window.addEventListener("scroll", checarScrollHeader);
   checarScrollHeader();
 
-  // --- 2. GARANTIR CARREGAMENTO DO PRODUTOS.JSON NO LOCALSTORAGE ---
   let dadosBanco = JSON.parse(localStorage.getItem("mare_alta_db"));
   if (!dadosBanco) {
     try {
-      const response = await fetch("../produtos.json");
+      const response = await fetch("../JSON/produtos.json");
       const data = await response.json();
       dadosBanco = data.Mare_Alta;
       localStorage.setItem("mare_alta_db", JSON.stringify(dadosBanco));
