@@ -451,6 +451,10 @@
                         <label for="input-cep">CEP</label>
                         <input type="text" id="input-cep" disabled placeholder="38400-000" maxlength="9">
                     </div>
+                    <div class="grupo-campo">
+                        <label for="input-cidade">Cidade / UF</label>
+                        <input type="text" id="input-cidade" disabled placeholder="Uberlândia - MG">
+                    </div>
                 </div>
 
                 <div class="acoes-perfil-footer">
@@ -610,9 +614,12 @@
                 $(this).text('Salvar Alterações').css('background-color', '#178195');
                 $('#input-nome').focus();
             } else {
-                const novoNome = $('#input-nome').val().trim();
-                const novoEmail = $('#input-email').val().trim();
-                const novoCep = $('#input-cep').val().trim();
+                const emailAnterior = usuarioLogado.email;
+                const novoNome = ($('#input-nome').val() || '').trim();
+                const novoEmail = ($('#input-email').val() || '').trim();
+                const novoTelefone = ($('#input-telefone').val() || '').trim();
+                const novoCep = ($('#input-cep').val() || '').trim();
+                const novaCidade = ($('#input-cidade').val() || '').trim();
 
                 if (!novoNome || !novoEmail) {
                     mostrarToastPerfil('Preencha nome e e-mail antes de salvar.');
@@ -622,17 +629,30 @@
 
                 usuarioLogado.nome = novoNome;
                 usuarioLogado.email = novoEmail;
-                usuarioLogado.telefone = $('#input-telefone').val().trim();
+                usuarioLogado.telefone = novoTelefone;
                 usuarioLogado.cep = novoCep;
-                usuarioLogado.cidade = $('#input-cidade').val().trim();
+                usuarioLogado.cidade = novaCidade;
 
                 localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+
+                const db = JSON.parse(localStorage.getItem('mare_alta_db'));
+                if (db && Array.isArray(db.Cliente)) {
+                    const cliDb = db.Cliente.find(c => c.email_cli === emailAnterior || c.email_cli === novoEmail);
+                    if (cliDb) {
+                        cliDb.nome_cli = novoNome;
+                        cliDb.email_cli = novoEmail;
+                        cliDb.telefone_cli = novoTelefone;
+                        cliDb.cep_cli = novoCep;
+                        cliDb.cidade_cli = novaCidade;
+                        localStorage.setItem('mare_alta_db', JSON.stringify(db));
+                    }
+                }
 
                 $campos.prop('disabled', true);
                 $(this).text('Editar Dados').css('background-color', '#0A436C');
 
                 preencherDados();
-                mostrarToastPerfil('Dados e CEP salvos com sucesso!');
+                mostrarToastPerfil('Dados e endereço salvos com sucesso!');
             }
         });
 
@@ -676,6 +696,6 @@
         $('#toast-perfil').addClass('ativo');
         setTimeout(() => $('#toast-perfil').removeClass('ativo'), 3200);
     }
-</script>
+    </script>
 </body>
 </html>
