@@ -21,14 +21,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Lista de backup caso o JSON não esteja pronto
     const produtosPadrao = {
         masculino: [
-            { cat: "Bermuda", nome: "Shorts Pietro Preto - Curto com Zíper", preco: "R$ 149", antigo: "R$ 199", img: "../imgs/shorts-pietro.jpg", cores: ["black","brown"] },
-            { cat: "Bermuda", nome: "Shorts Gabriel Branco - Zíper Lateral", preco: "R$ 139", antigo: "R$ 189", img: "../imgs/shorts-gabriel.jpg", cores: ["white","lightgray"] },
-            { cat: "Bermuda", nome: "Bermuda Thiago Azul Marinho - Estampa", preco: "R$ 159", antigo: "R$ 219", img: "../imgs/bermuda-thiago.jpg", cores: ["navy","white"] },
-            { cat: "Sunga", nome: "Sunga Bernardo Azul Marinho", preco: "R$ 119", antigo: "R$ 159", img: "../imgs/sunga-bernardo.jpg", cores: ["darkblue","black"] }
+            { cat: "Bermuda", nome: "Bermuda Praia Ilha Tropical", preco: "R$ 149,90", antigo: "R$ 189,90", img: "../imgs/sunga-1.png", cores: ["ivory", "navy"] },
+            { cat: "Bermuda", nome: "Bermuda Praia Azul Horizonte", preco: "R$ 129,90", antigo: "R$ 159,90", img: "../imgs/sunga-2.png", cores: ["cornflowerblue", "black"] },
+            { cat: "Bermuda", nome: "Bermuda Tricô Listrada Resort", preco: "R$ 179,90", antigo: "R$ 219,90", img: "../imgs/sunga-4.png", cores: ["navy", "white", "saddlebrown"] },
+            { cat: "Sunga", nome: "Sunga Boxer Clássica Marinho", preco: "R$ 89,90", antigo: "R$ 119,90", img: "../imgs/sunga-3.png", cores: ["navy", "black"] }
         ],
         feminino: [
-            { cat: "Biquíni", nome: "Biquíni Luna Azul Marinho", preco: "R$ 159", antigo: "R$ 219", img: "../imgs/biquini-serena.jpg", cores: ["navy","white"] },
-            { cat: "Maiô", nome: "Maiô Aurora Azul com Recortes", preco: "R$ 199", antigo: "R$ 269", img: "../imgs/maio-helena.jpg", cores: ["darkblue","cyan"] }
+            { cat: "Maiô", nome: "Maiô Estrela Degradê Azul", preco: "R$ 239,90", antigo: "R$ 289,90", img: "../imgs/biqui-1.png", cores: ["deepskyblue", "teal"] },
+            { cat: "Biquíni", nome: "Biquíni Cortininha Sol Amarelo", preco: "R$ 159,90", antigo: "R$ 199,90", img: "../imgs/biqui-2.png", cores: ["khaki", "gold"] },
+            { cat: "Kit", nome: "Kit 3 Peças Tricô Listrado Marinho", preco: "R$ 329,90", antigo: "R$ 389,90", img: "../imgs/biqui-3.png", cores: ["navy", "beige"] },
+            { cat: "Biquíni", nome: "Biquíni Azulejo Português", preco: "R$ 189,90", antigo: "R$ 229,90", img: "../imgs/biqui-4.png", cores: ["royalblue", "white"] }
         ]
     };
   
