@@ -882,3 +882,19 @@ body.feminino .section-title em {
     color: #fff;
     font-weight: 600;
 }
+
+.size-btn.out-of-stock {
+    opacity: 0.4;
+    text-decoration: line-through;
+    background: #f3f1ed;
+    border-color: #ddd;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.stock-info {
+    font-size: 11px;
+    color: #6b7280;
+    margin-top: 6px;
+    display: block;
+}
