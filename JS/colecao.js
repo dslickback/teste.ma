@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         dadosBanco = null;
     }
 
-    if (!dadosBanco || !Array.isArray(dadosBanco.Produto)) {
+    if (!dadosBanco || !Array.isArray(dadosBanco.Produto) || !Array.isArray(dadosBanco.Estoque)) {
         try {
             const response = await fetch("../JSON/produtos.json");
             const data = await response.json();
@@ -23,16 +23,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const produtosPadrao = {
         masculino: [
-            { cat: "Bermuda", nome: "Bermuda Praia Ilha Tropical", preco: "R$ 149,90", antigo: "R$ 189,90", img: "../imgs/sunga-1.png", cores: ["ivory", "navy"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"] },
-            { cat: "Bermuda", nome: "Bermuda Praia Azul Horizonte", preco: "R$ 129,90", antigo: "R$ 159,90", img: "../imgs/sunga-2.png", cores: ["cornflowerblue", "black"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"] },
-            { cat: "Bermuda", nome: "Bermuda Tricô Listrada Resort", preco: "R$ 179,90", antigo: "R$ 219,90", img: "../imgs/sunga-4.png", cores: ["navy", "white", "saddlebrown"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"] },
-            { cat: "Sunga", nome: "Sunga Boxer Clássica Marinho", preco: "R$ 89,90", antigo: "R$ 119,90", img: "../imgs/sunga-3.png", cores: ["navy", "black"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"] }
+            { cod_prod: 13, cat: "Bermuda", nome: "Short Praia Ilha Tropical", preco: "R$ 149,90", antigo: "R$ 189,90", img: "../imgs/sunga-1.png", cores: ["ivory", "navy"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 3, P: 6, M: 7, G: 5, GG: 3 } },
+            { cod_prod: 14, cat: "Bermuda", nome: "Short Praia Azul Horizonte", preco: "R$ 129,90", antigo: "R$ 159,90", img: "../imgs/sunga-2.png", cores: ["cornflowerblue", "black"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 4, P: 7, M: 8, G: 6, GG: 3 } },
+            { cod_prod: 16, cat: "Bermuda", nome: "Short Tricô Listrado Resort", preco: "R$ 179,90", antigo: "R$ 219,90", img: "../imgs/sunga-4.png", cores: ["navy", "white", "saddlebrown"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 0, P: 3, M: 4, G: 3, GG: 1 } },
+            { cod_prod: 15, cat: "Sunga", nome: "Sunga Boxer Clássica Marinho", preco: "R$ 89,90", antigo: "R$ 119,90", img: "../imgs/sunga-3.png", cores: ["navy", "black"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 5, P: 9, M: 10, G: 7, GG: 4 } }
         ],
         feminino: [
-            { cat: "Maiô", nome: "Maiô Estrela Degradê Azul", preco: "R$ 239,90", antigo: "R$ 289,90", img: "../imgs/biqui-1.png", cores: ["deepskyblue", "teal"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"] },
-            { cat: "Biquíni", nome: "Biquíni Cortininha Sol Amarelo", preco: "R$ 159,90", antigo: "R$ 199,90", img: "../imgs/biqui-2.png", cores: ["khaki", "gold"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"] },
-            { cat: "Kit", nome: "Kit 3 Peças Tricô Listrado Marinho", preco: "R$ 329,90", antigo: "R$ 389,90", img: "../imgs/biqui-3.png", cores: ["navy", "beige"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"] },
-            { cat: "Biquíni", nome: "Biquíni Azulejo Português", preco: "R$ 189,90", antigo: "R$ 229,90", img: "../imgs/biqui-4.png", cores: ["royalblue", "white"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"] }
+            { cod_prod: 1, cat: "Maiô", nome: "Maiô Estrela Degradê Azul", preco: "R$ 239,90", antigo: "R$ 289,90", img: "../imgs/biqui-1.png", cores: ["deepskyblue", "teal"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 2, P: 5, M: 6, G: 4, GG: 3 } },
+            { cod_prod: 2, cat: "Biquíni", nome: "Biquíni Cortininha Sol Amarelo", preco: "R$ 159,90", antigo: "R$ 199,90", img: "../imgs/biqui-2.png", cores: ["khaki", "gold"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 0, P: 4, M: 5, G: 4, GG: 2 } },
+            { cod_prod: 3, cat: "Kit", nome: "Conjunto 3 Peças Tricô Listrado", preco: "R$ 329,90", antigo: "R$ 389,90", img: "../imgs/biqui-3.png", cores: ["navy", "beige"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 1, P: 3, M: 4, G: 3, GG: 1 } },
+            { cod_prod: 4, cat: "Biquíni", nome: "Biquíni Azulejo Português", preco: "R$ 189,90", antigo: "R$ 229,90", img: "../imgs/biqui-4.png", cores: ["royalblue", "white"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 3, P: 5, M: 5, G: 3, GG: 2 } }
         ]
     };
 
@@ -98,12 +98,28 @@ document.addEventListener("DOMContentLoaded", async () => {
         return cat ? cat.nome_cat : null;
     }
 
+    function obterEstoqueProduto(codProd, categoria) {
+        const padrao = categoria === "Acessórios" ? { "Único": 10 } : { PP: 2, P: 4, M: 5, G: 4, GG: 2 };
+        if (!dadosBanco || !Array.isArray(dadosBanco.Estoque)) return padrao;
+        const reg = dadosBanco.Estoque.find(e => Number(e.cod_prod) === Number(codProd));
+        if (!reg) return padrao;
+        if (reg.grade_estoque && typeof reg.grade_estoque === "object") {
+            return reg.grade_estoque;
+        }
+        const total = Number(reg.quantidade_esto) || 0;
+        if (categoria === "Acessórios") return { "Único": total };
+        const base = Math.max(1, Math.floor(total / 5));
+        return { PP: base, P: base, M: total - base * 4, G: base, GG: base };
+    }
+
     function obterListaProdutos() {
         if (dadosBanco && Array.isArray(dadosBanco.Produto) && dadosBanco.Produto.length > 0) {
             return dadosBanco.Produto.filter(p => p.genero === generoAtual).map(p => {
                 const categoria = obterNomeCategoria(p.cod_cat) || "Geral";
-                const tamanhosPadrao = categoria === "Acessórios" ? ["Único"] : ["PP", "P", "M", "G", "GG"];
+                const grade = obterEstoqueProduto(p.cod_prod, categoria);
+                const tamanhosLista = Object.keys(grade);
                 return {
+                    cod_prod: p.cod_prod,
                     cat: categoria,
                     nome: p.nome_prod,
                     preco: p.preco_prod,
@@ -111,7 +127,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                     img: p.img,
                     cores: p.cores || ["black"],
                     novo: Boolean(p.novo),
-                    tamanhos: Array.isArray(p.tamanhos) && p.tamanhos.length > 0 ? p.tamanhos : tamanhosPadrao
+                    tamanhos: tamanhosLista,
+                    grade_estoque: grade
                 };
             });
         }
@@ -145,12 +162,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         }).join("");
     }
 
-    function criarTamanhos(tamanhos) {
-        const lista = Array.isArray(tamanhos) && tamanhos.length > 0 ? tamanhos : ["PP", "P", "M", "G", "GG"];
-        const padraoIndex = lista.includes("M") ? lista.indexOf("M") : 0;
-        return lista.map((tam, index) => {
-            return `<button type="button" class="size-btn ${index === padraoIndex ? "active" : ""}" data-size="${tam}">${tam}</button>`;
+    function criarTamanhos(gradeEstoque) {
+        const grade = gradeEstoque || { PP: 2, P: 4, M: 5, G: 4, GG: 2 };
+        const tamanhos = Object.keys(grade);
+        const disponiveis = tamanhos.filter(t => Number(grade[t]) > 0);
+        const tamanhoInicial = disponiveis.includes("M") ? "M" : (disponiveis[0] || "");
+
+        const botoesHtml = tamanhos.map(tam => {
+            const qtd = Number(grade[tam]) || 0;
+            const esgotado = qtd <= 0;
+            const ativo = !esgotado && tam === tamanhoInicial;
+            return `<button type="button" class="size-btn ${ativo ? "active" : ""} ${esgotado ? "out-of-stock" : ""}" data-size="${tam}" data-stock="${qtd}" ${esgotado ? "disabled title='Tamanho esgotado'" : ""}>${tam}</button>`;
         }).join("");
+
+        const qtdInicial = tamanhoInicial ? Number(grade[tamanhoInicial]) : 0;
+        const textoEstoque = tamanhoInicial
+            ? `${qtdInicial} ${qtdInicial === 1 ? "unidade disponível" : "unidades disponíveis"} no tam. ${tamanhoInicial}`
+            : "Produto esgotado no momento";
+
+        return { botoesHtml, textoEstoque, temEstoque: disponiveis.length > 0 };
     }
 
     function renderProdutos() {
@@ -172,8 +202,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (grid) {
             grid.innerHTML = visiveis.map(produto => {
                 const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco, produto.antigo, produto.novo);
+                const { botoesHtml, textoEstoque, temEstoque } = criarTamanhos(produto.grade_estoque);
                 return `
-                <article class="product-card">
+                <article class="product-card" data-cod="${produto.cod_prod}">
                     <div class="image-wrapper">
                         ${badgeHtml}
                         <img src="${produto.img}" alt="${produto.nome}" loading="lazy"
@@ -203,11 +234,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                         <div class="size-selector">
                             <span class="size-label">Tam:</span>
-                            ${criarTamanhos(produto.tamanhos)}
+                            ${botoesHtml}
                         </div>
+                        <span class="stock-info">${textoEstoque}</span>
             
-                        <button class="btn-add-cart" onclick="adicionarAoCarrinho(this, '${produto.nome}', '${produto.preco}', '${produto.img}')">
-                            Adicionar ao Carrinho
+                        <button class="btn-add-cart" ${!temEstoque ? "disabled style='opacity:0.5;cursor:not-allowed;'" : ""} onclick="adicionarAoCarrinho(this, '${produto.nome}', '${produto.preco}', '${produto.img}')">
+                            ${temEstoque ? "Adicionar ao Carrinho" : "Esgotado"}
                         </button>
                     </div>
                 </article>
@@ -273,18 +305,30 @@ document.addEventListener("DOMContentLoaded", async () => {
         
         const precoNumerico = converterPreco(preco) || 100.00;
         let tamanhoEscolhido = "M";
+        let estoqueDisponivel = 99;
 
         if (botao && typeof botao.closest === "function") {
             const card = botao.closest(".product-card");
             const sizeAtivo = card ? card.querySelector(".size-btn.active") : null;
-            if (sizeAtivo) {
-                tamanhoEscolhido = sizeAtivo.dataset.size || sizeAtivo.textContent.trim();
+            if (!sizeAtivo) {
+                exibirToastColecao("Selecione um tamanho disponível.");
+                return;
             }
+            tamanhoEscolhido = sizeAtivo.dataset.size || sizeAtivo.textContent.trim();
+            estoqueDisponivel = Number(sizeAtivo.dataset.stock) || 0;
         }
 
         const itemExistente = carrinho.find(item => item.nome === nome && item.tamanho === tamanhoEscolhido);
+        const qtdNoCarrinho = itemExistente ? itemExistente.quantidade : 0;
+
+        if (qtdNoCarrinho + 1 > estoqueDisponivel) {
+            exibirToastColecao(`Estoque máximo atingido para ${nome} (${tamanhoEscolhido}): ${estoqueDisponivel} un.`);
+            return;
+        }
+
         if (itemExistente) {
             itemExistente.quantidade += 1;
+            itemExistente.estoqueMax = estoqueDisponivel;
         } else {
             carrinho.push({
                 id: Date.now(),
@@ -293,6 +337,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 img: img,
                 tamanho: tamanhoEscolhido,
                 quantidade: 1,
+                estoqueMax: estoqueDisponivel,
                 selecionado: true
             });
         }
@@ -315,12 +360,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function ativarTamanhos() {
-        document.querySelectorAll(".size-selector .size-btn").forEach(btn => {
+        document.querySelectorAll(".size-selector .size-btn:not(.out-of-stock)").forEach(btn => {
             btn.addEventListener("click", event => {
                 event.stopPropagation();
                 const grupo = btn.parentElement.querySelectorAll(".size-btn");
                 grupo.forEach(item => item.classList.remove("active"));
                 btn.classList.add("active");
+
+                const card = btn.closest(".product-card");
+                const stockLabel = card ? card.querySelector(".stock-info") : null;
+                const qtd = Number(btn.dataset.stock) || 0;
+                const tam = btn.dataset.size;
+                if (stockLabel) {
+                    stockLabel.textContent = `${qtd} ${qtd === 1 ? "unidade disponível" : "unidades disponíveis"} no tam. ${tam}`;
+                }
             });
         });
     }
