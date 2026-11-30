@@ -77,11 +77,13 @@
         "preco_antigo_prod": "R$ 289,90",
         "descricao_prod": "Maiô engana-mamãe em degradê turquesa com broche de estrela do mar e amarração lateral.",
         "tamanho_prod": "M",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Azul Turquesa",
         "genero": "feminino",
         "cod_cat": 2,
         "img": "../imgs/biqui-1.png",
-        "cores": ["deepskyblue", "teal"]
+        "cores": ["deepskyblue", "teal"],
+        "novo": true
       },
       {
         "cod_prod": 2,
@@ -90,11 +92,13 @@
         "preco_antigo_prod": "R$ 199,90",
         "descricao_prod": "Conjunto cortininha amarelo manteiga com detalhe metálico dourado central e proteção UV50+.",
         "tamanho_prod": "P",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Amarelo Manteiga",
         "genero": "feminino",
         "cod_cat": 1,
         "img": "../imgs/biqui-2.png",
-        "cores": ["khaki", "gold"]
+        "cores": ["khaki", "gold"],
+        "novo": true
       },
       {
         "cod_prod": 3,
@@ -103,11 +107,13 @@
         "preco_antigo_prod": "R$ 389,90",
         "descricao_prod": "Kit completo com biquíni cortininha e calça pantalona em tricô listrado azul marinho e areia.",
         "tamanho_prod": "M",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Azul Marinho/Areia",
         "genero": "feminino",
         "cod_cat": 7,
         "img": "../imgs/biqui-3.png",
-        "cores": ["navy", "beige"]
+        "cores": ["navy", "beige"],
+        "novo": true
       },
       {
         "cod_prod": 4,
@@ -116,11 +122,13 @@
         "preco_antigo_prod": "R$ 229,90",
         "descricao_prod": "Biquíni cortininha estampado em azul e branco com ponteiras de tassel nas amarrações.",
         "tamanho_prod": "P",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Azul/Branco",
         "genero": "feminino",
         "cod_cat": 1,
         "img": "../imgs/biqui-4.png",
-        "cores": ["royalblue", "white"]
+        "cores": ["royalblue", "white"],
+        "novo": false
       },
       {
         "cod_prod": 5,
@@ -129,11 +137,13 @@
         "preco_antigo_prod": "R$ 219,90",
         "descricao_prod": "Biquíni rosa claro com estampa exclusiva solar e pingente dourado entre os bojos.",
         "tamanho_prod": "M",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Rosa Claro",
         "genero": "feminino",
         "cod_cat": 1,
         "img": "../imgs/biqui-5.png",
-        "cores": ["pink", "crimson"]
+        "cores": ["pink", "crimson"],
+        "novo": false
       },
       {
         "cod_prod": 6,
@@ -142,11 +152,13 @@
         "preco_antigo_prod": "R$ 259,90",
         "descricao_prod": "Maiô estruturado com aro meia-taça, alças reguláveis e estampa animal print em tons terrosos.",
         "tamanho_prod": "G",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Marrom Onça",
         "genero": "feminino",
         "cod_cat": 2,
         "img": "../imgs/biqui-6.png",
-        "cores": ["saddlebrown", "black"]
+        "cores": ["saddlebrown", "black"],
+        "novo": false
       },
       {
         "cod_prod": 7,
@@ -155,11 +167,13 @@
         "preco_antigo_prod": "R$ 209,90",
         "descricao_prod": "Conjunto cortininha em tecido texturizado off-white com ponteiras douradas em formato de coração.",
         "tamanho_prod": "P",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Off-White",
         "genero": "feminino",
         "cod_cat": 1,
         "img": "../imgs/biqui-7.png",
-        "cores": ["beige", "white"]
+        "cores": ["beige", "white"],
+        "novo": false
       },
       {
         "cod_prod": 8,
@@ -168,11 +182,13 @@
         "preco_antigo_prod": "R$ 249,90",
         "descricao_prod": "Maiô amarelo pastel com decote em V profundo e acabamento delicado de babados nas laterais.",
         "tamanho_prod": "M",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Amarelo Pastel",
         "genero": "feminino",
         "cod_cat": 2,
         "img": "../imgs/biqui-8.png",
-        "cores": ["lemonchiffon", "gold"]
+        "cores": ["lemonchiffon", "gold"],
+        "novo": false
       },
       {
         "cod_prod": 9,
@@ -181,11 +197,13 @@
         "preco_antigo_prod": "R$ 239,90",
         "descricao_prod": "Top meia-taça com aro de sustentação e calcinha asa-delta em tecido texturizado preto clássico.",
         "tamanho_prod": "M",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Preto",
         "genero": "feminino",
         "cod_cat": 1,
         "img": "../imgs/biqui-9.png",
-        "cores": ["black"]
+        "cores": ["black"],
+        "novo": false
       },
       {
         "cod_prod": 10,
@@ -194,11 +212,13 @@
         "preco_antigo_prod": "R$ 229,90",
         "descricao_prod": "Conjunto canelado verde musgo com viés contrastante off-white e argolas em efeito tartaruga.",
         "tamanho_prod": "P",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Verde Musgo/Creme",
         "genero": "feminino",
         "cod_cat": 1,
         "img": "../imgs/biqui-10.png",
-        "cores": ["darkgreen", "beige"]
+        "cores": ["darkgreen", "beige"],
+        "novo": false
       },
       {
         "cod_prod": 11,
@@ -207,11 +227,13 @@
         "preco_antigo_prod": "R$ 299,90",
         "descricao_prod": "Maiô minimalista off-white com alças decoradas por resina marmorizada e detalhes dourados.",
         "tamanho_prod": "G",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Off-White",
         "genero": "feminino",
         "cod_cat": 2,
         "img": "../imgs/biqui-11.png",
-        "cores": ["ivory", "tan"]
+        "cores": ["ivory", "tan"],
+        "novo": false
       },
       {
         "cod_prod": 12,
@@ -220,11 +242,13 @@
         "preco_antigo_prod": "R$ 279,90",
         "descricao_prod": "Maiô off-white em tecido trabalhado com decote em U, viés marrom e alças cruzadas nas costas.",
         "tamanho_prod": "M",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Creme/Marrom",
         "genero": "feminino",
         "cod_cat": 2,
         "img": "../imgs/biqui-12.png",
-        "cores": ["beige", "saddlebrown"]
+        "cores": ["beige", "saddlebrown"],
+        "novo": false
       },
       {
         "cod_prod": 13,
@@ -233,11 +257,13 @@
         "preco_antigo_prod": "R$ 189,90",
         "descricao_prod": "Short masculino off-white com estampa náutica de coqueiros e veleiros, cós elástico e secagem rápida.",
         "tamanho_prod": "M",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Off-White/Azul",
         "genero": "masculino",
         "cod_cat": 5,
         "img": "../imgs/sunga-1.png",
-        "cores": ["ivory", "navy"]
+        "cores": ["ivory", "navy"],
+        "novo": true
       },
       {
         "cod_prod": 14,
@@ -246,11 +272,13 @@
         "preco_antigo_prod": "R$ 159,90",
         "descricao_prod": "Short masculino liso azul serenity com bolsos laterais e cordão bicolor ajustável.",
         "tamanho_prod": "G",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Azul Claro",
         "genero": "masculino",
         "cod_cat": 5,
         "img": "../imgs/sunga-2.png",
-        "cores": ["cornflowerblue", "black"]
+        "cores": ["cornflowerblue", "black"],
+        "novo": false
       },
       {
         "cod_prod": 15,
@@ -259,11 +287,13 @@
         "preco_antigo_prod": "R$ 119,90",
         "descricao_prod": "Sunga boxer masculina em poliamida azul marinho com cordão interno e proteção UV.",
         "tamanho_prod": "M",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Azul Marinho",
         "genero": "masculino",
         "cod_cat": 6,
         "img": "../imgs/sunga-3.png",
-        "cores": ["navy", "black"]
+        "cores": ["navy", "black"],
+        "novo": false
       },
       {
         "cod_prod": 16,
@@ -272,11 +302,13 @@
         "preco_antigo_prod": "R$ 219,90",
         "descricao_prod": "Short masculino em tricô vazado com listras horizontais em azul marinho, branco e terroso.",
         "tamanho_prod": "M",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Azul/Branco/Marrom",
         "genero": "masculino",
         "cod_cat": 5,
         "img": "../imgs/sunga-4.png",
-        "cores": ["navy", "white", "saddlebrown"]
+        "cores": ["navy", "white", "saddlebrown"],
+        "novo": false
       },
       {
         "cod_prod": 17,
@@ -285,11 +317,13 @@
         "preco_antigo_prod": "R$ 129,90",
         "descricao_prod": "Sunga masculina com recortes horizontais em branco, azul petróleo e azul profundo.",
         "tamanho_prod": "G",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Azul Petróleo/Branco",
         "genero": "masculino",
         "cod_cat": 6,
         "img": "../imgs/sunga-5.png",
-        "cores": ["teal", "white"]
+        "cores": ["teal", "white"],
+        "novo": false
       },
       {
         "cod_prod": 18,
@@ -298,11 +332,13 @@
         "preco_antigo_prod": "R$ 109,90",
         "descricao_prod": "Sunga tradicional masculina azul noite com forro completo e tecido resistente ao cloro.",
         "tamanho_prod": "P",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Azul Noite",
         "genero": "masculino",
         "cod_cat": 6,
         "img": "../imgs/sunga-6.png",
-        "cores": ["midnightblue"]
+        "cores": ["midnightblue"],
+        "novo": false
       },
       {
         "cod_prod": 19,
@@ -311,33 +347,35 @@
         "preco_antigo_prod": "R$ 139,90",
         "descricao_prod": "Sunga boxer preta com recortes laterais diagonais em branco e amarração frontal.",
         "tamanho_prod": "M",
+        "tamanhos": ["PP", "P", "M", "G", "GG"],
         "cor_prod": "Preto/Branco",
         "genero": "masculino",
         "cod_cat": 6,
         "img": "../imgs/sunga-7.png",
-        "cores": ["black", "white"]
+        "cores": ["black", "white"],
+        "novo": false
       }
     ],
     "Estoque": [
-      { "cod_esto": 1, "quantidade_esto": 20, "data_atualizacao_esto": "2026-07-10", "cod_prod": 1 },
-      { "cod_esto": 2, "quantidade_esto": 15, "data_atualizacao_esto": "2026-07-10", "cod_prod": 2 },
-      { "cod_esto": 3, "quantidade_esto": 12, "data_atualizacao_esto": "2026-07-11", "cod_prod": 3 },
-      { "cod_esto": 4, "quantidade_esto": 18, "data_atualizacao_esto": "2026-07-11", "cod_prod": 4 },
-      { "cod_esto": 5, "quantidade_esto": 25, "data_atualizacao_esto": "2026-07-11", "cod_prod": 5 },
-      { "cod_esto": 6, "quantidade_esto": 10, "data_atualizacao_esto": "2026-07-11", "cod_prod": 6 },
-      { "cod_esto": 7, "quantidade_esto": 22, "data_atualizacao_esto": "2026-07-12", "cod_prod": 7 },
-      { "cod_esto": 8, "quantidade_esto": 14, "data_atualizacao_esto": "2026-07-12", "cod_prod": 8 },
-      { "cod_esto": 9, "quantidade_esto": 30, "data_atualizacao_esto": "2026-07-12", "cod_prod": 9 },
-      { "cod_esto": 10, "quantidade_esto": 16, "data_atualizacao_esto": "2026-07-12", "cod_prod": 10 },
-      { "cod_esto": 11, "quantidade_esto": 9, "data_atualizacao_esto": "2026-07-12", "cod_prod": 11 },
-      { "cod_esto": 12, "quantidade_esto": 19, "data_atualizacao_esto": "2026-07-12", "cod_prod": 12 },
-      { "cod_esto": 13, "quantidade_esto": 24, "data_atualizacao_esto": "2026-07-13", "cod_prod": 13 },
-      { "cod_esto": 14, "quantidade_esto": 28, "data_atualizacao_esto": "2026-07-13", "cod_prod": 14 },
-      { "cod_esto": 15, "quantidade_esto": 35, "data_atualizacao_esto": "2026-07-13", "cod_prod": 15 },
-      { "cod_esto": 16, "quantidade_esto": 11, "data_atualizacao_esto": "2026-07-13", "cod_prod": 16 },
-      { "cod_esto": 17, "quantidade_esto": 20, "data_atualizacao_esto": "2026-07-13", "cod_prod": 17 },
-      { "cod_esto": 18, "quantidade_esto": 40, "data_atualizacao_esto": "2026-07-13", "cod_prod": 18 },
-      { "cod_esto": 19, "quantidade_esto": 27, "data_atualizacao_esto": "2026-07-13", "cod_prod": 19 }
+      { "cod_esto": 1, "quantidade_esto": 20, "grade_estoque": { "PP": 2, "P": 5, "M": 6, "G": 4, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 1 },
+      { "cod_esto": 2, "quantidade_esto": 15, "grade_estoque": { "PP": 0, "P": 4, "M": 5, "G": 4, "GG": 2 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 2 },
+      { "cod_esto": 3, "quantidade_esto": 12, "grade_estoque": { "PP": 1, "P": 3, "M": 4, "G": 3, "GG": 1 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 3 },
+      { "cod_esto": 4, "quantidade_esto": 18, "grade_estoque": { "PP": 3, "P": 5, "M": 5, "G": 3, "GG": 2 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 4 },
+      { "cod_esto": 5, "quantidade_esto": 25, "grade_estoque": { "PP": 4, "P": 6, "M": 7, "G": 5, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 5 },
+      { "cod_esto": 6, "quantidade_esto": 10, "grade_estoque": { "PP": 0, "P": 2, "M": 4, "G": 3, "GG": 1 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 6 },
+      { "cod_esto": 7, "quantidade_esto": 22, "grade_estoque": { "PP": 3, "P": 6, "M": 6, "G": 4, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 7 },
+      { "cod_esto": 8, "quantidade_esto": 14, "grade_estoque": { "PP": 2, "P": 3, "M": 5, "G": 2, "GG": 2 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 8 },
+      { "cod_esto": 9, "quantidade_esto": 30, "grade_estoque": { "PP": 5, "P": 7, "M": 8, "G": 6, "GG": 4 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 9 },
+      { "cod_esto": 10, "quantidade_esto": 16, "grade_estoque": { "PP": 2, "P": 4, "M": 5, "G": 3, "GG": 2 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 10 },
+      { "cod_esto": 11, "quantidade_esto": 9, "grade_estoque": { "PP": 1, "P": 2, "M": 3, "G": 2, "GG": 1 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 11 },
+      { "cod_esto": 12, "quantidade_esto": 19, "grade_estoque": { "PP": 3, "P": 5, "M": 5, "G": 4, "GG": 2 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 12 },
+      { "cod_esto": 13, "quantidade_esto": 24, "grade_estoque": { "PP": 3, "P": 6, "M": 7, "G": 5, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 13 },
+      { "cod_esto": 14, "quantidade_esto": 28, "grade_estoque": { "PP": 4, "P": 7, "M": 8, "G": 6, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 14 },
+      { "cod_esto": 15, "quantidade_esto": 35, "grade_estoque": { "PP": 5, "P": 9, "M": 10, "G": 7, "GG": 4 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 15 },
+      { "cod_esto": 16, "quantidade_esto": 11, "grade_estoque": { "PP": 0, "P": 3, "M": 4, "G": 3, "GG": 1 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 16 },
+      { "cod_esto": 17, "quantidade_esto": 20, "grade_estoque": { "PP": 2, "P": 5, "M": 6, "G": 4, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 17 },
+      { "cod_esto": 18, "quantidade_esto": 40, "grade_estoque": { "PP": 6, "P": 10, "M": 12, "G": 8, "GG": 4 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 18 },
+      { "cod_esto": 19, "quantidade_esto": 27, "grade_estoque": { "PP": 3, "P": 7, "M": 8, "G": 6, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 19 }
     ],
     "Cupom": [
       { "cod_cup": 1, "nome_cup": "VERAO10", "perc_cup": 10.00, "data_validade_cup": "2026-12-31" },
