@@ -36,19 +36,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         dadosBanco = null;
     }
 
-    if (!dadosBanco || !Array.isArray(dadosBanco.Produto)) {
+    if (!dadosBanco || !Array.isArray(dadosBanco.Produto) || !Array.isArray(dadosBanco.Estoque)) {
         try {
             const response = await fetch("../JSON/produtos.json");
             const data = await response.json();
             dadosBanco = data.Mare_Alta;
             localStorage.setItem("mare_alta_db", JSON.stringify(dadosBanco));
         } catch (error) {
-            dadosBanco = { Produto: [], Categoria: [] };
+            dadosBanco = { Produto: [], Categoria: [], Estoque: [] };
         }
     }
 
     if (!Array.isArray(dadosBanco.Categoria)) {
         dadosBanco.Categoria = [];
+    }
+
+    if (!Array.isArray(dadosBanco.Estoque)) {
+        dadosBanco.Estoque = [];
     }
 
     const configuracoes = {
@@ -116,7 +120,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         return {
-            badgeHtml: badges.join(""),
+            badgeHtml: `<div class="badges-container-colecao">${badges.join("")}</div>`,
             parcelaTexto: `ou 10x de ${parcela} sem juros`
         };
     }
@@ -157,6 +161,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     function obterNomeCategoria(codCat) {
         const cat = dadosBanco.Categoria.find(c => Number(c.cod_cat) === Number(codCat));
         return cat ? cat.nome_cat : "Geral";
+    }
+
+    function obterEstoqueProduto(codProd, categoria) {
+        const padrao = categoria === "Acessórios" ? { "Único": 10 } : { PP: 3, P: 5, M: 6, G: 4, GG: 2 };
+        const reg = dadosBanco.Estoque.find(e => Number(e.cod_prod) === Number(codProd));
+        if (!reg) return padrao;
+        if (reg.grade_estoque && typeof reg.grade_estoque === "object") {
+            return reg.grade_estoque;
+        }
+        const total = Number(reg.quantidade_esto) || 0;
+        if (categoria === "Acessórios") return { "Único": total };
+        const base = Math.max(1, Math.floor(total / 5));
+        return { PP: base, P: base, M: total - base * 4, G: base, GG: base };
     }
 
     function salvarEAtualizar() {
@@ -209,19 +226,25 @@ document.addEventListener("DOMContentLoaded", async () => {
             const nomeProduto = document.getElementById("pNome").value.trim();
             const precoFormatado = normalizarTextoPreco(document.getElementById("pPreco").value);
             const antigoFormatado = normalizarTextoPreco(document.getElementById("pAntigo").value);
+            const gradeTamanhos = nomeCatSelecionada === "Acessórios" ? ["Único"] : ["PP", "P", "M", "G", "GG"];
+            const gradeEstoque = nomeCatSelecionada === "Acessórios"
+                ? { "Único": 15 }
+                : { PP: 3, P: 5, M: 6, G: 4, GG: 2 };
 
             let caminhoImagem = inputImg;
             if (!inputImg.startsWith("http") && !inputImg.startsWith("../imgs/") && !inputImg.startsWith("imgs/") && !inputImg.startsWith("data:")) {
                 caminhoImagem = `../imgs/${inputImg}`;
             }
 
+            const novoCodigo = Date.now();
             const novoProduto = {
-                cod_prod: Date.now(),
+                cod_prod: novoCodigo,
                 nome_prod: nomeProduto,
                 preco_prod: precoFormatado,
                 preco_antigo_prod: antigoFormatado,
                 descricao_prod: "",
                 tamanho_prod: "M",
+                tamanhos: gradeTamanhos,
                 cor_prod: novasCores[0] || "Preto",
                 genero: generoAtual,
                 cod_cat: catObj.cod_cat,
@@ -229,6 +252,15 @@ document.addEventListener("DOMContentLoaded", async () => {
                 cores: novasCores.length > 0 ? novasCores : ["black"],
                 novo: true
             };
+
+            const totalEstoque = Object.values(gradeEstoque).reduce((acc, v) => acc + v, 0);
+            dadosBanco.Estoque.unshift({
+                cod_esto: novoCodigo,
+                quantidade_esto: totalEstoque,
+                grade_estoque: gradeEstoque,
+                data_atualizacao_esto: new Date().toISOString().slice(0, 10),
+                cod_prod: novoCodigo
+            });
 
             dadosBanco.Produto.unshift(novoProduto);
             window.fecharModalADM();
@@ -261,6 +293,26 @@ document.addEventListener("DOMContentLoaded", async () => {
         }).join("");
     }
 
+    function criarTamanhos(gradeEstoque) {
+        const grade = gradeEstoque || { PP: 3, P: 5, M: 6, G: 4, GG: 2 };
+        const tamanhos = Object.keys(grade);
+        const disponiveis = tamanhos.filter(t => Number(grade[t]) > 0);
+        const tamanhoInicial = disponiveis.includes("M") ? "M" : (disponiveis[0] || tamanhos[0]);
+
+        const botoesHtml = tamanhos.map(tam => {
+            const qtd = Number(grade[tam]) || 0;
+            const esgotado = qtd <= 0;
+            const ativo = tam === tamanhoInicial;
+            return `<button type="button" class="size-btn ${ativo ? "active" : ""} ${esgotado ? "out-of-stock" : ""}" data-size="${tam}" data-stock="${qtd}">${tam}</button>`;
+        }).join("");
+
+        const qtdInicial = Number(grade[tamanhoInicial]) || 0;
+        const totalGeral = Object.values(grade).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        const textoEstoque = `Tam. ${tamanhoInicial}: ${qtdInicial} un. • Total em estoque: ${totalGeral} un.`;
+
+        return { botoesHtml, textoEstoque };
+    }
+
     function renderProdutos() {
         const busca = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
@@ -290,8 +342,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         const produtosHTML = visiveis.map(produto => {
             const nomeCategoria = obterNomeCategoria(produto.cod_cat);
             const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco_prod, produto.preco_antigo_prod, produto.novo);
+            const grade = obterEstoqueProduto(produto.cod_prod, nomeCategoria);
+            const { botoesHtml, textoEstoque } = criarTamanhos(grade);
             return `
-            <article class="product-card">
+            <article class="product-card" data-cod="${produto.cod_prod}">
                 <div class="image-wrapper">
                     ${badgeHtml}
                     <img src="${produto.img}" alt="${produto.nome_prod}" loading="lazy" onerror="this.src='https://placehold.co/600x800/e2e8f0/1e293b?text=Sem+Imagem'">
@@ -313,6 +367,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                             ${criarCores(produto.cores)}
                         </div>
                     </div>
+                    <div class="size-selector">
+                        <span class="size-label">Tam:</span>
+                        ${botoesHtml}
+                    </div>
+                    <span class="stock-info">${textoEstoque}</span>
                 </div>
             </article>
             `;
@@ -336,6 +395,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         ativarCores();
+        ativarTamanhos();
         renderIcons();
     }
 
@@ -346,6 +406,26 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const grupo = dot.parentElement.querySelectorAll(".dot");
                 grupo.forEach(item => item.classList.remove("active"));
                 dot.classList.add("active");
+            });
+        });
+    }
+
+    function ativarTamanhos() {
+        document.querySelectorAll(".size-selector .size-btn").forEach(btn => {
+            btn.addEventListener("click", event => {
+                event.stopPropagation();
+                const grupo = btn.parentElement.querySelectorAll(".size-btn");
+                grupo.forEach(item => item.classList.remove("active"));
+                btn.classList.add("active");
+
+                const card = btn.closest(".product-card");
+                const stockLabel = card ? card.querySelector(".stock-info") : null;
+                const qtd = Number(btn.dataset.stock) || 0;
+                const tam = btn.dataset.size;
+                const totalGeral = Array.from(grupo).reduce((acc, b) => acc + (Number(b.dataset.stock) || 0), 0);
+                if (stockLabel) {
+                    stockLabel.textContent = `Tam. ${tam}: ${qtd} un. • Total em estoque: ${totalGeral} un.`;
+                }
             });
         });
     }
