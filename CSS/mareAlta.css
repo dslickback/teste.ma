@@ -1853,6 +1853,8 @@ body {
 .badge-produto {
   position: absolute;
   top: 14px;
+  width: fit-content;
+  display: inline-block;
   padding: 5px 12px;
   border-radius: 50px;
   font-size: 11px;
@@ -1865,11 +1867,13 @@ body {
 
 .badge-novo {
   left: 14px;
+  right: auto;
   background-color: #0A436C;
   color: #E0BA79;
 }
 
 .badge-desconto {
+  left: auto;
   right: 14px;
   background-color: #D95B43;
   color: #ffffff;
