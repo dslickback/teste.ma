@@ -413,7 +413,8 @@ body.feminino .section-title em {
 .image-wrapper img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    padding: 12px;
     transition: transform .35s;
 }
 
@@ -983,4 +984,57 @@ body.feminino .section-title em {
   right: 14px;
   background-color: #D95B43;
   color: #ffffff;
+}
+
+.size-selector {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 10px;
+}
+
+.size-label {
+    font-size: 11px;
+    color: #777;
+    margin-right: 2px;
+}
+
+.size-btn {
+    border: 1px solid #d5d0c5;
+    background: #fff;
+    color: #333;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.size-btn:hover {
+    border-color: var(--banner-green);
+    color: var(--banner-green);
+}
+
+.size-btn.active {
+    background: var(--banner-green);
+    border-color: var(--banner-green);
+    color: #fff;
+    font-weight: 600;
+}
+
+.size-btn.out-of-stock {
+    opacity: 0.4;
+    text-decoration: line-through;
+    background: #f3f1ed;
+    border-color: #ddd;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.stock-info {
+    font-size: 11px;
+    color: #6b7280;
+    margin-top: 6px;
+    display: block;
 }
