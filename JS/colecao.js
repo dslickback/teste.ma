@@ -3,9 +3,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         lucide.createIcons();
     }
 
-    let dadosBanco = JSON.parse(localStorage.getItem("mare_alta_db"));
+    let dadosBanco = null;
+    try {
+        dadosBanco = JSON.parse(localStorage.getItem("mare_alta_db"));
+    } catch (e) {
+        dadosBanco = null;
+    }
 
-    if (!dadosBanco) {
+    if (!dadosBanco || !Array.isArray(dadosBanco.Produto)) {
         try {
             const response = await fetch("../JSON/produtos.json");
             const data = await response.json();
@@ -18,16 +23,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const produtosPadrao = {
         masculino: [
-            { cat: "Bermuda", nome: "Bermuda Praia Ilha Tropical", preco: "R$ 149,90", antigo: "R$ 189,90", img: "../imgs/sunga-1.png", cores: ["ivory", "navy"] },
-            { cat: "Bermuda", nome: "Bermuda Praia Azul Horizonte", preco: "R$ 129,90", antigo: "R$ 159,90", img: "../imgs/sunga-2.png", cores: ["cornflowerblue", "black"] },
-            { cat: "Bermuda", nome: "Bermuda Tricô Listrada Resort", preco: "R$ 179,90", antigo: "R$ 219,90", img: "../imgs/sunga-4.png", cores: ["navy", "white", "saddlebrown"] },
-            { cat: "Sunga", nome: "Sunga Boxer Clássica Marinho", preco: "R$ 89,90", antigo: "R$ 119,90", img: "../imgs/sunga-3.png", cores: ["navy", "black"] }
+            { cat: "Bermuda", nome: "Bermuda Praia Ilha Tropical", preco: "R$ 149,90", antigo: "R$ 189,90", img: "../imgs/sunga-1.png", cores: ["ivory", "navy"], novo: true },
+            { cat: "Bermuda", nome: "Bermuda Praia Azul Horizonte", preco: "R$ 129,90", antigo: "R$ 159,90", img: "../imgs/sunga-2.png", cores: ["cornflowerblue", "black"], novo: false },
+            { cat: "Bermuda", nome: "Bermuda Tricô Listrada Resort", preco: "R$ 179,90", antigo: "R$ 219,90", img: "../imgs/sunga-4.png", cores: ["navy", "white", "saddlebrown"], novo: false },
+            { cat: "Sunga", nome: "Sunga Boxer Clássica Marinho", preco: "R$ 89,90", antigo: "R$ 119,90", img: "../imgs/sunga-3.png", cores: ["navy", "black"], novo: false }
         ],
         feminino: [
-            { cat: "Maiô", nome: "Maiô Estrela Degradê Azul", preco: "R$ 239,90", antigo: "R$ 289,90", img: "../imgs/biqui-1.png", cores: ["deepskyblue", "teal"] },
-            { cat: "Biquíni", nome: "Biquíni Cortininha Sol Amarelo", preco: "R$ 159,90", antigo: "R$ 199,90", img: "../imgs/biqui-2.png", cores: ["khaki", "gold"] },
-            { cat: "Kit", nome: "Kit 3 Peças Tricô Listrado Marinho", preco: "R$ 329,90", antigo: "R$ 389,90", img: "../imgs/biqui-3.png", cores: ["navy", "beige"] },
-            { cat: "Biquíni", nome: "Biquíni Azulejo Português", preco: "R$ 189,90", antigo: "R$ 229,90", img: "../imgs/biqui-4.png", cores: ["royalblue", "white"] }
+            { cat: "Maiô", nome: "Maiô Estrela Degradê Azul", preco: "R$ 239,90", antigo: "R$ 289,90", img: "../imgs/biqui-1.png", cores: ["deepskyblue", "teal"], novo: true },
+            { cat: "Biquíni", nome: "Biquíni Cortininha Sol Amarelo", preco: "R$ 159,90", antigo: "R$ 199,90", img: "../imgs/biqui-2.png", cores: ["khaki", "gold"], novo: true },
+            { cat: "Kit", nome: "Kit 3 Peças Tricô Listrado Marinho", preco: "R$ 329,90", antigo: "R$ 389,90", img: "../imgs/biqui-3.png", cores: ["navy", "beige"], novo: true },
+            { cat: "Biquíni", nome: "Biquíni Azulejo Português", preco: "R$ 189,90", antigo: "R$ 229,90", img: "../imgs/biqui-4.png", cores: ["royalblue", "white"], novo: false }
         ]
     };
 
@@ -67,38 +72,42 @@ document.addEventListener("DOMContentLoaded", async () => {
         return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
-    function gerarSeloEDetalhesPreco(precoStr, antigoStr) {
+    function gerarSeloEDetalhesPreco(precoStr, antigoStr, isNovo) {
         const atual = converterPreco(precoStr);
         const antigo = converterPreco(antigoStr);
         const parcela = atual > 0 ? formatarMoeda(atual / 10) : "R$ 0,00";
 
-        let badgeHtml = `<span class="badge-colecao badge-novo">Novo</span>`;
+        let badges = [];
+        if (isNovo || !(antigo > atual && atual > 0)) {
+            badges.push(`<span class="badge-colecao badge-novo">Novo</span>`);
+        }
         if (antigo > atual && atual > 0) {
             const desconto = Math.round(((antigo - atual) / antigo) * 100);
-            badgeHtml = `<span class="badge-colecao badge-desconto">-${desconto}%</span>`;
+            badges.push(`<span class="badge-colecao badge-desconto">-${desconto}%</span>`);
         }
 
         return {
-            badgeHtml,
+            badgeHtml: badges.join(""),
             parcelaTexto: `ou 10x de ${parcela} sem juros`
         };
     }
 
     function obterNomeCategoria(codCat) {
-        if (!dadosBanco || !dadosBanco.Categoria) return null;
-        const cat = dadosBanco.Categoria.find(c => c.cod_cat === codCat);
+        if (!dadosBanco || !Array.isArray(dadosBanco.Categoria)) return null;
+        const cat = dadosBanco.Categoria.find(c => Number(c.cod_cat) === Number(codCat));
         return cat ? cat.nome_cat : null;
     }
 
     function obterListaProdutos() {
-        if (dadosBanco && dadosBanco.Produto && dadosBanco.Produto.length > 0) {
+        if (dadosBanco && Array.isArray(dadosBanco.Produto) && dadosBanco.Produto.length > 0) {
             return dadosBanco.Produto.filter(p => p.genero === generoAtual).map(p => ({
                 cat: obterNomeCategoria(p.cod_cat) || "Geral",
                 nome: p.nome_prod,
                 preco: p.preco_prod,
                 antigo: p.preco_antigo_prod || "",
                 img: p.img,
-                cores: p.cores || ["black"]
+                cores: p.cores || ["black"],
+                novo: Boolean(p.novo)
             }));
         }
         return produtosPadrao[generoAtual] || [];
@@ -149,7 +158,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (grid) {
             grid.innerHTML = visiveis.map(produto => {
-                const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco, produto.antigo);
+                const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco, produto.antigo, produto.novo);
                 return `
                 <article class="product-card">
                     <div class="image-wrapper">
