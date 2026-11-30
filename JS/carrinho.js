@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", async () => {
-  // --- 1. TRANSIÇÃO DO CABEÇALHO AO ROLAR ---
   const cabecalho = document.getElementById("cabecalho-principal");
   const logoHeader = document.getElementById("header-logo");
 
@@ -19,28 +18,41 @@ document.addEventListener("DOMContentLoaded", async () => {
   checarScrollHeader();
 
   let dadosBanco = JSON.parse(localStorage.getItem("mare_alta_db"));
-  if (!dadosBanco) {
+  if (!dadosBanco || !Array.isArray(dadosBanco.Produto) || !Array.isArray(dadosBanco.Estoque)) {
     try {
       const response = await fetch("../JSON/produtos.json");
       const data = await response.json();
       dadosBanco = data.Mare_Alta;
       localStorage.setItem("mare_alta_db", JSON.stringify(dadosBanco));
     } catch (error) {
-      console.warn("Não foi possível carregar ../produtos.json:", error);
+      dadosBanco = { Produto: [], Categoria: [], Estoque: [] };
     }
   }
 
-  // --- 3. ESTADO DO CARRINHO E VARIÁVEL DO FRETE ---
   const cartListContainer = document.getElementById("cart-items-list");
   const selectAllCheckbox = document.getElementById("select-all");
   const totalPriceElement = document.getElementById("total-price");
   const selectedThumbsContainer = document.getElementById("selected-thumbs");
 
   let carrinho = JSON.parse(localStorage.getItem("mare_alta_carrinho")) || [];
-  let valorFreteAtual = 0; // Guarda o valor do frete calculado
+  let valorFreteAtual = 0;
 
   const placeholderImage =
     'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100%" height="100%" fill="%23e8e8e8"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%23888888" font-size="11" font-family="sans-serif">Sem Imagem</text></svg>';
+
+  function notificarCarrinho(mensagem) {
+    let toast = document.getElementById("toast-carrinho");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "toast-carrinho";
+      toast.className = "toast-carrinho";
+      document.body.appendChild(toast);
+    }
+    toast.textContent = mensagem;
+    toast.classList.add("ativo");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => toast.classList.remove("ativo"), 3200);
+  }
 
   function salvarCarrinho() {
     localStorage.setItem("mare_alta_carrinho", JSON.stringify(carrinho));
@@ -54,7 +66,57 @@ document.addEventListener("DOMContentLoaded", async () => {
     return `../${caminho}`;
   }
 
-  // --- 4. RENDERIZAR OS ITENS DO CARRINHO ---
+  function obterGradeEstoqueItem(item) {
+    if (dadosBanco && Array.isArray(dadosBanco.Produto) && Array.isArray(dadosBanco.Estoque)) {
+      const prod = dadosBanco.Produto.find(p => p.nome_prod.trim().toLowerCase() === String(item.nome).trim().toLowerCase());
+      if (prod) {
+        const reg = dadosBanco.Estoque.find(e => Number(e.cod_prod) === Number(prod.cod_prod));
+        if (reg && reg.grade_estoque && typeof reg.grade_estoque === "object") {
+          return reg.grade_estoque;
+        }
+        if (reg) {
+          const total = Number(reg.quantidade_esto) || 0;
+          const base = Math.max(1, Math.floor(total / 5));
+          return { PP: base, P: base, M: Math.max(1, total - base * 4), G: base, GG: base };
+        }
+      }
+    }
+    const fallbackMax = Number(item.estoqueMax) || 5;
+    return { PP: fallbackMax, P: fallbackMax, M: fallbackMax, G: fallbackMax, GG: fallbackMax };
+  }
+
+  function sincronizarEstoqueCarrinho() {
+    let houveAjuste = false;
+    carrinho.forEach(item => {
+      const grade = obterGradeEstoqueItem(item);
+      const tamanhos = Object.keys(grade);
+      let tamAtual = item.tamanho || "M";
+
+      if (!Object.prototype.hasOwnProperty.call(grade, tamAtual) || Number(grade[tamAtual]) <= 0) {
+        const primeiroDisponivel = tamanhos.find(t => Number(grade[t]) > 0);
+        if (primeiroDisponivel) {
+          tamAtual = primeiroDisponivel;
+          item.tamanho = tamAtual;
+          houveAjuste = true;
+        }
+      }
+
+      const maxDisponivel = Math.max(1, Number(grade[tamAtual]) || 1);
+      item.estoqueMax = Number(grade[tamAtual]) || 0;
+
+      if (Number(item.quantidade) > maxDisponivel) {
+        item.quantidade = maxDisponivel;
+        houveAjuste = true;
+      }
+    });
+
+    if (houveAjuste) {
+      salvarCarrinho();
+    }
+  }
+
+  sincronizarEstoqueCarrinho();
+
   function renderizarCarrinho() {
     if (!cartListContainer) return;
 
@@ -71,20 +133,32 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     cartListContainer.innerHTML = carrinho.map((item, index) => {
       const precoFormatado = Number(item.preco).toFixed(2).replace(".", ",");
-      const tamanhoAtual = item.tamanho || "M";
-      const qtdAtual = Number(item.quantidade) || 1;
+      const grade = obterGradeEstoqueItem(item);
+      const listaTamanhos = Object.keys(grade);
+      const tamanhoAtual = item.tamanho || listaTamanhos[0] || "M";
+      const estoqueTamanhoAtual = Math.max(0, Number(grade[tamanhoAtual]) || 0);
+      const maxPermitido = Math.max(1, estoqueTamanhoAtual);
+      const qtdAtual = Math.min(Number(item.quantidade) || 1, maxPermitido);
 
-      const opcoesTamanho = ["P", "M", "G", "GG"].map(tam => `
-        <div class="dropdown-option ${tam === tamanhoAtual ? "active" : ""}" data-value="${tam}">
-          Tamanho: ${tam}
-        </div>
-      `).join("");
+      const opcoesTamanho = listaTamanhos.map(tam => {
+        const qtdTam = Number(grade[tam]) || 0;
+        const esgotado = qtdTam <= 0;
+        return `
+          <div class="dropdown-option ${tam === tamanhoAtual ? "active" : ""} ${esgotado ? "disabled" : ""}" data-value="${tam}">
+            Tamanho: ${tam} ${esgotado ? "(Esgotado)" : `(${qtdTam} un.)`}
+          </div>
+        `;
+      }).join("");
 
-      const opcoesQtd = [1, 2, 3, 4, 5].map(num => `
+      const opcoesQtd = Array.from({ length: maxPermitido }, (_, i) => i + 1).map(num => `
         <div class="dropdown-option ${num === qtdAtual ? "active" : ""}" data-value="${num}">
-          Qtd: ${num}
+          Qtd: ${num}${maxPermitido === 1 ? " (Última un.)" : ""}
         </div>
       `).join("");
+
+      const textoEstoque = estoqueTamanhoAtual > 0
+        ? `Disponível no tam. ${tamanhoAtual}: ${estoqueTamanhoAtual} ${estoqueTamanhoAtual === 1 ? "unidade" : "unidades"}`
+        : `Tamanho ${tamanhoAtual} esgotado`;
 
       return `
         <div class="cart-item-card" data-index="${index}">
@@ -104,6 +178,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <i class="fas fa-trash-alt"></i>
               </button>
             </div>
+
+            <span class="item-stock-hint">${textoEstoque}</span>
 
             <div class="item-badges">
               <div class="custom-dropdown item-size-dropdown" data-index="${index}">
@@ -135,7 +211,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateCartSummary();
   }
 
-  // --- 5. VINCULAR EVENTOS NOS CARDS GERADOS ---
   function vincularEventosCards() {
     document.querySelectorAll(".item-checkbox").forEach((cb) => {
       cb.addEventListener("change", (e) => {
@@ -159,7 +234,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.querySelectorAll(".custom-dropdown").forEach((dropdown) => {
       const toggle = dropdown.querySelector(".dropdown-toggle");
-      const options = dropdown.querySelectorAll(".dropdown-option");
+      const options = dropdown.querySelectorAll(".dropdown-option:not(.disabled)");
       const idx = Number(dropdown.dataset.index);
 
       toggle.addEventListener("click", (e) => {
@@ -173,28 +248,43 @@ document.addEventListener("DOMContentLoaded", async () => {
       options.forEach((option) => {
         option.addEventListener("click", (e) => {
           e.stopPropagation();
-          options.forEach((opt) => opt.classList.remove("active"));
-          option.classList.add("active");
-
-          toggle.querySelector("span").textContent = option.textContent.trim();
           dropdown.classList.remove("open");
 
           const valor = option.getAttribute("data-value");
+          const item = carrinho[idx];
+          const grade = obterGradeEstoqueItem(item);
+
           if (dropdown.classList.contains("item-qty-dropdown")) {
-            carrinho[idx].quantidade = parseInt(valor, 10);
+            const maxTam = Math.max(1, Number(grade[item.tamanho]) || 1);
+            const novaQtd = parseInt(valor, 10);
+            if (novaQtd > maxTam) {
+              item.quantidade = maxTam;
+              notificarCarrinho(`Limite máximo em estoque para o tam. ${item.tamanho}: ${maxTam} un.`);
+            } else {
+              item.quantidade = novaQtd;
+            }
           } else if (dropdown.classList.contains("item-size-dropdown")) {
-            carrinho[idx].tamanho = valor;
+            const estoqueNovoTam = Number(grade[valor]) || 0;
+            if (estoqueNovoTam <= 0) {
+              notificarCarrinho(`O tamanho ${valor} está esgotado.`);
+              return;
+            }
+            item.tamanho = valor;
+            item.estoqueMax = estoqueNovoTam;
+            if (item.quantidade > estoqueNovoTam) {
+              item.quantidade = estoqueNovoTam;
+              notificarCarrinho(`Quantidade ajustada para ${estoqueNovoTam} un. (estoque do tam. ${valor}).`);
+            }
           }
 
           salvarCarrinho();
           recalcularFreteSePreenchido();
-          updateCartSummary();
+          renderizarCarrinho();
         });
       });
     });
   }
 
-  // --- 6. ATUALIZAR RESUMO, MINIATURAS E SOMAR O FRETE ---
   function updateCartSummary() {
     let subtotal = 0;
     if (selectedThumbsContainer) selectedThumbsContainer.innerHTML = "";
@@ -238,7 +328,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     });
 
-    // Soma o subtotal das peças + valorFreteAtual (se houver itens selecionados)
     const totalFinal = subtotal > 0 ? subtotal + valorFreteAtual : 0;
 
     if (totalPriceElement) {
@@ -250,7 +339,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  // --- 7. CÁLCULO DE FRETE COM JQUERY + DADOS DO PERFIL ---
   function obterSubtotalSelecionado() {
     return carrinho.reduce((acc, item) => {
       return item.selecionado !== false
@@ -325,7 +413,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  // Inicialização dos eventos jQuery do Frete
   if (typeof $ !== "undefined") {
     $("#cep-carrinho").on("input", function () {
       let v = $(this).val().replace(/\D/g, "");
