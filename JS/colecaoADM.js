@@ -101,19 +101,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         return num > 0 ? formatarMoeda(num) : `R$ ${limpo}`;
     }
 
-    function gerarSeloEDetalhesPreco(precoStr, antigoStr) {
+    function gerarSeloEDetalhesPreco(precoStr, antigoStr, isNovo) {
         const atual = converterPreco(precoStr);
         const antigo = converterPreco(antigoStr);
         const parcela = atual > 0 ? formatarMoeda(atual / 10) : "R$ 0,00";
 
-        let badgeHtml = `<span class="badge-colecao badge-novo">Novo</span>`;
+        let badges = [];
+        if (isNovo || !(antigo > atual && atual > 0)) {
+            badges.push(`<span class="badge-colecao badge-novo">Novo</span>`);
+        }
         if (antigo > atual && atual > 0) {
             const desconto = Math.round(((antigo - atual) / antigo) * 100);
-            badgeHtml = `<span class="badge-colecao badge-desconto">-${desconto}%</span>`;
+            badges.push(`<span class="badge-colecao badge-desconto">-${desconto}%</span>`);
         }
 
         return {
-            badgeHtml,
+            badgeHtml: badges.join(""),
             parcelaTexto: `ou 10x de ${parcela} sem juros`
         };
     }
@@ -173,6 +176,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!modal) return;
         atualizarCategoriasModal();
         modal.classList.add("active");
+        modal.style.opacity = "1";
+        modal.style.visibility = "visible";
+        modal.style.pointerEvents = "auto";
     };
 
     if (closeBtn) closeBtn.addEventListener("click", window.fecharModalADM);
@@ -220,7 +226,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 genero: generoAtual,
                 cod_cat: catObj.cod_cat,
                 img: caminhoImagem,
-                cores: novasCores.length > 0 ? novasCores : ["black"]
+                cores: novasCores.length > 0 ? novasCores : ["black"],
+                novo: true
             };
 
             dadosBanco.Produto.unshift(novoProduto);
@@ -272,7 +279,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const visiveis = filtrados.slice(0, limite);
 
         const addCardHTML = `
-            <article class="add-product-card" id="openAddModalBtn" onclick="window.abrirModalADM()" style="cursor:pointer;position:relative;z-index:20;">
+            <article class="add-product-card" id="openAddModalBtn" onclick="window.abrirModalADM()" style="cursor:pointer;position:relative;z-index:25;">
                 <div class="add-icon-circle" style="pointer-events:none;">
                     <i data-lucide="plus"></i>
                 </div>
@@ -282,7 +289,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const produtosHTML = visiveis.map(produto => {
             const nomeCategoria = obterNomeCategoria(produto.cod_cat);
-            const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco_prod, produto.preco_antigo_prod);
+            const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco_prod, produto.preco_antigo_prod, produto.novo);
             return `
             <article class="product-card">
                 <div class="image-wrapper">
