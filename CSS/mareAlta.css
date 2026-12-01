@@ -1878,3 +1878,168 @@ body {
   background-color: #D95B43;
   color: #ffffff;
 }
+
+.secao-produtos {
+  background-color: #141722;
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.titulo-produtos {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  color: #ffffff;
+  margin-bottom: 40px;
+}
+
+.grid-produtos {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.cartao-produto {
+  background-color: #F3EFEA;
+  border-radius: 15px;
+  overflow: hidden;
+  width: 260px;
+  color: #111111;
+  text-align: left;
+  transition: transform 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.cartao-produto:hover {
+  transform: translateY(-8px);
+}
+
+.info-produto {
+  padding: 20px;
+}
+
+.info-produto h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.btn-comprar {
+  width: 100%;
+  background-color: #178195;
+  color: #ffffff;
+  border: none;
+  padding: 12px;
+  border-radius: 50px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-comprar:hover {
+  background-color: #126373;
+}
+
+.secao-depoimentos {
+  overflow: hidden;
+  padding-bottom: 80px;
+}
+
+.carrossel-wrapper {
+  width: 100%;
+  max-width: 1280px;
+  position: relative;
+  margin: 0 auto 50px auto;
+  display: flex;
+  align-items: center;
+}
+
+.carrossel-viewport {
+  width: 100%;
+  overflow: hidden;
+  padding: 25px 0;
+}
+
+.carrossel-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.carrossel-track .cartao-depoimento {
+  flex: none;
+  width: 400px;
+  margin: 0 15px;
+  opacity: 0.4;
+  transform: scale(0.85);
+  transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  border-radius: 16px;
+}
+
+.carrossel-track .cartao-depoimento.ativo {
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+  background-color: #ffffff;
+}
+
+.seta-depoimento {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background-color: #0A436C;
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(10, 67, 108, 0.3);
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.seta-depoimento:hover {
+  background-color: #178195;
+  transform: translateY(-50%) scale(1.08);
+}
+
+.seta-prev {
+  left: 16px;
+}
+
+.seta-next {
+  right: 16px;
+}
+
+@media (max-width: 768px) {
+  .carrossel-track .cartao-depoimento {
+    width: 75vw;
+    margin: 0 10px;
+  }
+
+  .secao-produtos {
+    padding: 60px 20px;
+  }
+
+  .seta-depoimento {
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
+  }
+
+  .seta-prev {
+    left: 6px;
+  }
+
+  .seta-next {
+    right: 6px;
+  }
+}
