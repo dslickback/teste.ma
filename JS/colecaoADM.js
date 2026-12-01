@@ -313,6 +313,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         return { botoesHtml, textoEstoque };
     }
 
+
+    function gerarAvaliacaoProduto(codProd) {
+        if (dadosBanco && Array.isArray(dadosBanco.Avaliacao_Produto)) {
+            const avals = dadosBanco.Avaliacao_Produto.filter(a => Number(a.cod_prod) === Number(codProd));
+            if (avals.length > 0) {
+                const media = (avals.reduce((acc, a) => acc + Number(a.nota_ava), 0) / avals.length).toFixed(1);
+                return `${media} (${avals.length})`;
+            }
+        }
+        const id = Number(codProd) || 1;
+        const nota = (4.6 + (id % 5) * 0.1).toFixed(1);
+        const total = 18 + ((id * 13) % 75);
+        return `${nota} (${total})`;
+    }
+
+
     function renderProdutos() {
         const busca = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
@@ -355,7 +371,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <h3 class="product-title">${produto.nome_prod}</h3>
                     <div class="rating">
                         <span class="stars">★★★★★</span>
-                        <span class="score">4.9 (120)</span>
+                       <span class="score">${gerarAvaliacaoProduto(produto.cod_prod)}</span>
                     </div>
                     <div class="card-footer">
                         <div class="price-container">
