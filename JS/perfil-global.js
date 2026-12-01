@@ -262,20 +262,34 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("link-ir-recuperar")?.addEventListener("click", (e) => { e.preventDefault(); trocarAba("recuperar"); });
     document.getElementById("link-voltar-login")?.addEventListener("click", (e) => { e.preventDefault(); trocarAba("login"); });
   
-    const formLogin = document.getElementById("form-login");
+   const formLogin = document.getElementById("form-login");
     if (formLogin && !formLogin.dataset.boundGlobal) {
       formLogin.dataset.boundGlobal = "true";
-      formLogin.addEventListener("submit", (e) => {
+      formLogin.addEventListener("submit", async (e) => {
         e.preventDefault();
         const email = document.getElementById("login-email").value.trim().toLowerCase();
         const senha = document.getElementById("login-senha").value;
-  
+
+        let db = JSON.parse(localStorage.getItem("mare_alta_db"));
+        if (!db) {
+          try {
+            const caminhoJson = estaNaPastaHTML ? "../JSON/produtos.json" : "JSON/produtos.json";
+            const resp = await fetch(caminhoJson);
+            const json = await resp.json();
+            db = json.Mare_Alta;
+            localStorage.setItem("mare_alta_db", JSON.stringify(db));
+          } catch (err) {
+            db = null;
+          }
+        }
+
         const CREDENCIAIS = {
           cliente: { email: "cliente@marealta.com", senha: "Cliente123", nome: "Marina Silva" },
           admin: { email: "admin@marealta.com", senha: "Admin123", nome: "Administrador Maré Alta" }
         };
-  
+
         let user = null;
+
         if (email === CREDENCIAIS.admin.email && senha === CREDENCIAIS.admin.senha) {
           user = {
             nome: CREDENCIAIS.admin.nome,
@@ -288,20 +302,48 @@ document.addEventListener("DOMContentLoaded", () => {
           };
           sessionStorage.setItem("tipoUsuario", "admin");
         } else if (email === CREDENCIAIS.cliente.email && senha === CREDENCIAIS.cliente.senha) {
-          const db = JSON.parse(localStorage.getItem("mare_alta_db"));
-          const cliDb = db && db.Cliente ? db.Cliente.find((c) => c.email_cli === email) : null;
           user = {
-            nome: cliDb ? cliDb.nome_cli : CREDENCIAIS.cliente.nome,
+            nome: CREDENCIAIS.cliente.nome,
             email: CREDENCIAIS.cliente.email,
             tipo: "cliente",
-            telefone: cliDb ? cliDb.telefone_cli : "(34) 99812-3711",
-            cep: cliDb ? cliDb.cep_cli : "38400-100",
-            cidade: cliDb ? cliDb.cidade_cli : "Uberlândia - MG",
+            telefone: "(34) 99812-3711",
+            cep: "38400-100",
+            cidade: "Uberlândia - MG",
             foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200"
           };
           sessionStorage.setItem("tipoUsuario", "cliente");
+        } else if (db && Array.isArray(db.Perfil)) {
+          const perfilDb = db.Perfil.find(
+            (p) => p.email_perf.toLowerCase() === email && p.senha_perf === senha
+          );
+          if (perfilDb) {
+            const cliDb = Array.isArray(db.Cliente)
+              ? db.Cliente.find((c) => Number(c.cod_perf) === Number(perfilDb.cod_perf))
+              : null;
+            const endDb = cliDb && Array.isArray(db.Endereco)
+              ? db.Endereco.find((end) => Number(end.cod_end) === Number(cliDb.cod_end))
+              : null;
+
+            const cepFormatado = endDb && endDb.cep_end
+              ? String(endDb.cep_end).replace(/^(\d{5})(\d{3})$/, "$1-$2")
+              : "38400-100";
+
+            user = {
+              cod_perf: perfilDb.cod_perf,
+              cod_cli: cliDb ? cliDb.cod_cli : null,
+              cod_end: endDb ? endDb.cod_end : null,
+              nome: cliDb ? cliDb.nome_cli : perfilDb.login_perf,
+              email: perfilDb.email_perf,
+              tipo: perfilDb.modo_perf.toLowerCase() === "admin" ? "admin" : "cliente",
+              telefone: cliDb ? cliDb.telefone_cli : "(34) 99812-3711",
+              cep: cepFormatado,
+              cidade: endDb ? `${endDb.cidade_end} - ${endDb.estado_end}` : "Uberlândia - MG",
+              foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200"
+            };
+            sessionStorage.setItem("tipoUsuario", user.tipo);
+          }
         }
-  
+
         if (user) {
           localStorage.setItem("usuarioLogado", JSON.stringify(user));
           fecharModal();
