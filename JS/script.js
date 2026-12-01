@@ -359,4 +359,45 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
   }
+
+  const trackDepoimentos = document.getElementById('track-depoimentos');
+  const btnDepoimentoPrev = document.getElementById('btn-depoimento-prev');
+  const btnDepoimentoNext = document.getElementById('btn-depoimento-next');
+
+  if (trackDepoimentos && btnDepoimentoPrev && btnDepoimentoNext) {
+    const cardsDepoimentos = Array.from(trackDepoimentos.querySelectorAll('.cartao-depoimento'));
+    let indiceAtual = Math.floor(cardsDepoimentos.length / 2);
+
+    function centralizarDepoimento(animar = true) {
+      const cardRef = cardsDepoimentos[0];
+      if (!cardRef) return;
+
+      const estilo = window.getComputedStyle(cardRef);
+      const larguraSlot = cardRef.offsetWidth + parseFloat(estilo.marginLeft) + parseFloat(estilo.marginRight);
+      const larguraViewport = trackDepoimentos.parentElement.offsetWidth;
+      const deslocamento = (larguraViewport / 2) - (larguraSlot / 2) - (indiceAtual * larguraSlot);
+
+      trackDepoimentos.style.transition = animar ? 'transform 0.45s cubic-bezier(0.25, 1, 0.5, 1)' : 'none';
+      trackDepoimentos.style.transform = `translateX(${deslocamento}px)`;
+
+      cardsDepoimentos.forEach((card, idx) => {
+        card.classList.toggle('ativo', idx === indiceAtual);
+      });
+    }
+
+    btnDepoimentoNext.addEventListener('click', () => {
+      indiceAtual = (indiceAtual + 1) % cardsDepoimentos.length;
+      centralizarDepoimento(true);
+    });
+
+    btnDepoimentoPrev.addEventListener('click', () => {
+      indiceAtual = (indiceAtual - 1 + cardsDepoimentos.length) % cardsDepoimentos.length;
+      centralizarDepoimento(true);
+    });
+
+    window.addEventListener('resize', () => centralizarDepoimento(false));
+    centralizarDepoimento(false);
+  }
+
+  
 });
