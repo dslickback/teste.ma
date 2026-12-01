@@ -635,15 +635,33 @@
 
                 localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
 
-                const db = JSON.parse(localStorage.getItem('mare_alta_db'));
-                if (db && Array.isArray(db.Cliente)) {
-                    const cliDb = db.Cliente.find(c => c.email_cli === emailAnterior || c.email_cli === novoEmail);
-                    if (cliDb) {
-                        cliDb.nome_cli = novoNome;
-                        cliDb.email_cli = novoEmail;
-                        cliDb.telefone_cli = novoTelefone;
-                        cliDb.cep_cli = novoCep;
-                        cliDb.cidade_cli = novaCidade;
+               const db = JSON.parse(localStorage.getItem('mare_alta_db'));
+                if (db && Array.isArray(db.Perfil)) {
+                    const perfilDb = db.Perfil.find(
+                        p => p.cod_perf === usuarioLogado.cod_perf || p.email_perf.toLowerCase() === emailAnterior.toLowerCase()
+                    );
+                    if (perfilDb) {
+                        perfilDb.email_perf = novoEmail;
+
+                        const cliDb = Array.isArray(db.Cliente)
+                            ? db.Cliente.find(c => Number(c.cod_perf) === Number(perfilDb.cod_perf))
+                            : null;
+
+                        if (cliDb) {
+                            cliDb.nome_cli = novoNome;
+                            cliDb.telefone_cli = novoTelefone;
+
+                            const endDb = Array.isArray(db.Endereco)
+                                ? db.Endereco.find(e => Number(e.cod_end) === Number(cliDb.cod_end))
+                                : null;
+
+                            if (endDb) {
+                                endDb.cep_end = novoCep.replace(/\D/g, '');
+                                const partesCidade = novaCidade.split(' - ');
+                                if (partesCidade[0]) endDb.cidade_end = partesCidade[0].trim();
+                                if (partesCidade[1]) endDb.estado_end = partesCidade[1].trim();
+                            }
+                        }
                         localStorage.setItem('mare_alta_db', JSON.stringify(db));
                     }
                 }
