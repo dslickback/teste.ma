@@ -122,24 +122,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  document.addEventListener('click', function(e) {
-    const botaoToggle = e.target.closest('.btn-toggle-senha');
-    if (!botaoToggle) return;
-
-    e.preventDefault();
-
-    const containerInput = botaoToggle.closest('.input-com-icone');
-    if (!containerInput) return;
-
-    const inputSenha = containerInput.querySelector('input');
-    if (!inputSenha) return;
-
-    const eSenha = inputSenha.type === 'password';
-    inputSenha.type = eSenha ? 'text' : 'password';
-
-    botaoToggle.classList.toggle('senha-visivel', eSenha);
-  });
-
   function dispararErroBotao(botao, camposComErro = []) {
     botao.classList.remove('tremer');
     void botao.offsetWidth;
