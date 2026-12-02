@@ -433,12 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
         atualizarHeaderGlobal();
         notificarGlobal(`Bem-vinda(o), ${user.nome.split(" ")[0]}!`);
 
-        // Se logou como admin, redireciona direto para colecaoADM.html (ou atualiza se já estiver lá)
-        if (user.tipo === "admin") {
-          setTimeout(() => {
-            window.location.href = caminhoColecaoADM;
-          }, 600);
-        } else if (window.location.pathname.includes("carrinho.html")) {
+        if (window.location.pathname.includes("carrinho.html")) {
           setTimeout(() => window.location.reload(), 600);
         }
       } else {
