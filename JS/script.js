@@ -101,25 +101,21 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   document.addEventListener('click', function(e) {
-    const target = e.target.closest('#btn-entrar-nav, [href="#login"]');
-    if (target) {
-      e.preventDefault();
-      abrirModalAuth('login');
-    }
-  });
+    const botaoToggle = e.target.closest('.btn-toggle-senha');
+    if (!botaoToggle) return;
 
-  if (btnFecharModal) btnFecharModal.addEventListener('click', fecharModalAuth);
+    e.preventDefault();
 
-  if (modalAuth) {
-    modalAuth.addEventListener('click', function(e) {
-      if (e.target === modalAuth) fecharModalAuth();
-    });
-  }
+    const containerInput = botaoToggle.closest('.input-com-icone');
+    if (!containerInput) return;
 
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && modalAuth && modalAuth.classList.contains('ativo')) {
-      fecharModalAuth();
-    }
+    const inputSenha = containerInput.querySelector('input');
+    if (!inputSenha) return;
+
+    const eSenha = inputSenha.type === 'password';
+    inputSenha.type = eSenha ? 'text' : 'password';
+
+    botaoToggle.classList.toggle('senha-visivel', eSenha);
   });
 
   function dispararErroBotao(botao, camposComErro = []) {
