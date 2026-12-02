@@ -262,7 +262,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 nome_prod: nomeProduto,
                 preco_prod: precoFormatado,
                 preco_antigo_prod: antigoFormatado,
-                descricao_prod: "Nova peça exclusiva cadastrada pela gestão Maré Alta.",
+                descricao_prod: descricaoDigitada || "Peça exclusiva da coleção Verão Maré Alta com proteção UV50+.",
                 tamanho_prod: "M",
                 tamanhos: gradeTamanhos,
                 cor_prod: novasCores[0] || "Preto",
