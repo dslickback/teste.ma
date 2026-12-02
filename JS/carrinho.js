@@ -492,16 +492,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (fecharBtn) fecharBtn.onclick = () => { modalCheckout.style.display = "none"; };
 
     // Garante que existe um botão de finalizar compra no resumo do carrinho
-    const summaryContainer = totalPriceElement ? totalPriceElement.closest(".cart-summary, .summary-card, aside, div") : null;
-    let btnFinalizar = document.querySelector("#btn-checkout, #btn-finalizar-compra, .btn-checkout, .btn-finalizar");
-    if (!btnFinalizar && summaryContainer) {
-      btnFinalizar = document.createElement("button");
-      btnFinalizar.type = "button";
-      btnFinalizar.id = "btn-finalizar-compra";
-      btnFinalizar.textContent = "Finalizar Compra";
-      btnFinalizar.style.cssText = "width:100%;margin-top:16px;background:#0A436C;color:#fff;border:none;padding:14px 20px;border-radius:50px;font-family:'Montserrat',sans-serif;font-size:15px;font-weight:600;cursor:pointer;";
-      summaryContainer.appendChild(btnFinalizar);
-    }
+    const btnFinalizar = document.getElementById("btn-finalizar-compra");
 
     if (btnFinalizar) {
       btnFinalizar.addEventListener("click", (e) => {
