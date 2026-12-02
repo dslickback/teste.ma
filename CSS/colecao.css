@@ -262,7 +262,7 @@ body.feminino .btn-add-cart {
 .cardume-circulo-left {
     width: clamp(300px, 60vw, 490px);
     height: auto;
-    left: clamp(-40px, -1vw, 20px);
+    left: clamp(-30px, -1vw, 20px);
     top: 50%;
     transform: translateY(-48%) scaleX(-1);
 }
@@ -289,8 +289,8 @@ body.feminino .feminino-only {
 
 @media (max-width: 1024px) {
     .cardume-circulo-left {
-        width: 230px;
-        left: -45px;
+        width: 300px;
+        left: -35px;
         opacity: 0.75;
     }
 
