@@ -46,16 +46,22 @@ document.addEventListener("DOMContentLoaded", async () => {
       toast = document.createElement("div");
       toast.id = "toast-carrinho";
       toast.className = "toast-carrinho";
+      toast.style.cssText = "position:fixed;top:30px;right:30px;background:#0A436C;color:#fff;padding:15px 24px;border-radius:50px;z-index:100001;box-shadow:0 10px 25px rgba(0,0,0,0.3);font-family:'Montserrat',sans-serif;font-size:14px;";
       document.body.appendChild(toast);
     }
     toast.textContent = mensagem;
+    toast.style.display = "block";
     toast.classList.add("ativo");
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => toast.classList.remove("ativo"), 3200);
+    toast.timer = setTimeout(() => {
+      toast.classList.remove("ativo");
+      toast.style.display = "none";
+    }, 3200);
   }
 
   function salvarCarrinho() {
     localStorage.setItem("mare_alta_carrinho", JSON.stringify(carrinho));
+    if (typeof window.atualizarBadgeCarrinho === "function") window.atualizarBadgeCarrinho();
   }
 
   function ajustarCaminhoImg(caminho) {
@@ -110,9 +116,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     });
 
-    if (houveAjuste) {
-      salvarCarrinho();
-    }
+    if (houveAjuste) salvarCarrinho();
   }
 
   sincronizarEstoqueCarrinho();
@@ -167,7 +171,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <span class="checkmark"></span>
           </label>
 
-         <div class="item-image">
+          <div class="item-image">
             <img src="${ajustarCaminhoImg(item.img)}" alt="${item.nome}" class="cart-product-img">
           </div>
 
@@ -448,5 +452,138 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
+  // ==========================================
+  // CHECKOUT SIMULADO + BAIXA NO ESTOQUE
+  // ==========================================
+  function injetarCheckoutSimulado() {
+    if (!document.getElementById("modal-checkout-simulado")) {
+      document.body.insertAdjacentHTML("beforeend", `
+        <div id="modal-checkout-simulado" style="position:fixed;inset:0;background:rgba(12,16,26,0.75);backdrop-filter:blur(6px);z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;">
+          <div style="background:#F8F3EA;color:#141722;width:100%;max-width:460px;border-radius:26px;padding:32px 28px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,0.35);font-family:'Montserrat',sans-serif;">
+            <button type="button" id="fechar-checkout" style="position:absolute;top:16px;right:20px;background:none;border:none;font-size:26px;cursor:pointer;color:#444;">×</button>
+            <div id="checkout-etapa-form">
+              <span style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#178195;font-weight:700;">Checkout Simulado</span>
+              <h3 style="font-family:'Playfair Display',serif;font-size:26px;margin:4px 0 14px 0;">Finalizar Pedido</h3>
+              <p id="checkout-resumo-texto" style="font-size:14px;color:#333;margin-bottom:18px;line-height:1.5;"></p>
+              <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;">Forma de Pagamento</label>
+              <select id="checkout-pagamento" style="width:100%;padding:12px 16px;border-radius:50px;border:1px solid #d6cbb9;background:#fff;font-family:'Montserrat',sans-serif;font-size:14px;margin-bottom:20px;">
+                <option value="PIX (Aprovação Imediata)">PIX (Aprovação Imediata)</option>
+                <option value="Cartão de Crédito (10x sem juros)">Cartão de Crédito (até 10x sem juros)</option>
+              </select>
+              <button type="button" id="btn-confirmar-pedido-final" style="width:100%;background:#0A436C;color:#fff;border:none;padding:14px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer;">Confirmar Compra</button>
+            </div>
+            <div id="checkout-etapa-sucesso" style="display:none;text-align:center;">
+              <div style="width:56px;height:56px;border-radius:50%;background:#178195;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 14px auto;">✓</div>
+              <h3 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:8px;">Pedido Confirmado!</h3>
+              <p style="font-size:14px;color:#444;margin-bottom:14px;">Seu pedido foi registrado e o estoque atualizado.</p>
+              <div style="background:#EAE2D3;padding:12px 18px;border-radius:14px;margin-bottom:20px;">
+                <span style="font-size:11px;color:#555;display:block;">Código de Rastreio:</span>
+                <strong id="checkout-codigo-gerado" style="font-size:18px;color:#0A436C;letter-spacing:1px;"></strong>
+              </div>
+              <a href="rastreio.html" style="display:inline-block;width:100%;background:#178195;color:#fff;text-decoration:none;padding:13px;border-radius:50px;font-weight:600;font-size:14px;">Rastrear meu pedido agora</a>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    const modalCheckout = document.getElementById("modal-checkout-simulado");
+    const fecharBtn = document.getElementById("fechar-checkout");
+    if (fecharBtn) fecharBtn.onclick = () => { modalCheckout.style.display = "none"; };
+
+    // Garante que existe um botão de finalizar compra no resumo do carrinho
+    const summaryContainer = totalPriceElement ? totalPriceElement.closest(".cart-summary, .summary-card, aside, div") : null;
+    let btnFinalizar = document.querySelector("#btn-checkout, #btn-finalizar-compra, .btn-checkout, .btn-finalizar");
+    if (!btnFinalizar && summaryContainer) {
+      btnFinalizar = document.createElement("button");
+      btnFinalizar.type = "button";
+      btnFinalizar.id = "btn-finalizar-compra";
+      btnFinalizar.textContent = "Finalizar Compra";
+      btnFinalizar.style.cssText = "width:100%;margin-top:16px;background:#0A436C;color:#fff;border:none;padding:14px 20px;border-radius:50px;font-family:'Montserrat',sans-serif;font-size:15px;font-weight:600;cursor:pointer;";
+      summaryContainer.appendChild(btnFinalizar);
+    }
+
+    if (btnFinalizar) {
+      btnFinalizar.addEventListener("click", (e) => {
+        e.preventDefault();
+        const selecionados = carrinho.filter(i => i.selecionado !== false);
+        if (selecionados.length === 0) {
+          notificarCarrinho("Selecione pelo menos um item para finalizar a compra.");
+          return;
+        }
+
+        const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+        if (!usuario) {
+          notificarCarrinho("Faça login para concluir seu pedido!");
+          const btnEntrar = document.getElementById("btn-entrar-nav") || document.querySelector(".botao-entrar");
+          if (btnEntrar) btnEntrar.click();
+          return;
+        }
+
+        const subtotal = obterSubtotalSelecionado();
+        const total = subtotal + valorFreteAtual;
+        document.getElementById("checkout-etapa-form").style.display = "block";
+        document.getElementById("checkout-etapa-sucesso").style.display = "none";
+        document.getElementById("checkout-resumo-texto").innerHTML =
+          `Cliente: <strong>${usuario.nome}</strong><br>` +
+          `Itens selecionados: <strong>${selecionados.reduce((a, b) => a + b.quantidade, 0)} un.</strong><br>` +
+          `Total com frete: <strong>R$ ${total.toFixed(2).replace(".", ",")}</strong>`;
+        modalCheckout.style.display = "flex";
+      });
+    }
+
+    document.getElementById("btn-confirmar-pedido-final")?.addEventListener("click", () => {
+      const selecionados = carrinho.filter(i => i.selecionado !== false);
+      if (selecionados.length === 0) return;
+
+      // Dá baixa na grade_estoque dentro de mare_alta_db
+      if (dadosBanco && Array.isArray(dadosBanco.Produto) && Array.isArray(dadosBanco.Estoque)) {
+        selecionados.forEach(item => {
+          const prod = dadosBanco.Produto.find(p => p.nome_prod.trim().toLowerCase() === item.nome.trim().toLowerCase());
+          if (prod) {
+            const regEst = dadosBanco.Estoque.find(e => Number(e.cod_prod) === Number(prod.cod_prod));
+            if (regEst && regEst.grade_estoque && regEst.grade_estoque[item.tamanho] !== undefined) {
+              regEst.grade_estoque[item.tamanho] = Math.max(0, Number(regEst.grade_estoque[item.tamanho]) - Number(item.quantidade));
+              regEst.quantidade_esto = Object.values(regEst.grade_estoque).reduce((a, b) => a + (Number(b) || 0), 0);
+            }
+          }
+        });
+        localStorage.setItem("mare_alta_db", JSON.stringify(dadosBanco));
+      }
+
+      // Gera código de rastreio e salva no histórico local
+      const codigoPedido = `MA-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      const hoje = new Date();
+      const dataFormatada = hoje.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+      const previsao = new Date(hoje.getTime() + 5 * 86400000).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+
+      const pedidosSalvos = JSON.parse(localStorage.getItem("mare_alta_pedidos")) || {};
+      pedidosSalvos[codigoPedido] = {
+        codigo: codigoPedido,
+        status: "Em separação",
+        produto: selecionados.map(i => `${i.nome} (${i.tamanho} x${i.quantidade})`).join(" + "),
+        transportadora: "Correios (SEDEX)",
+        previsao: previsao,
+        passoAtual: 2,
+        historico: [
+          { status: "Pedido em separação no estoque", data: `${dataFormatada} - Agora`, local: "Centro de Distribuição Maré Alta — Uberlândia, MG" },
+          { status: "Pagamento confirmado", data: `${dataFormatada} - Agora`, local: document.getElementById("checkout-pagamento").value }
+        ]
+      };
+      localStorage.setItem("mare_alta_pedidos", JSON.stringify(pedidosSalvos));
+      localStorage.setItem("mare_alta_ultimo_pedido", codigoPedido);
+
+      // Remove itens comprados do carrinho
+      carrinho = carrinho.filter(i => i.selecionado === false);
+      salvarCarrinho();
+      renderizarCarrinho();
+
+      document.getElementById("checkout-codigo-gerado").textContent = codigoPedido;
+      document.getElementById("checkout-etapa-form").style.display = "none";
+      document.getElementById("checkout-etapa-sucesso").style.display = "block";
+    });
+  }
+
   renderizarCarrinho();
+  injetarCheckoutSimulado();
 });
