@@ -1,8 +1,21 @@
 document.addEventListener("DOMContentLoaded", () => {
   const estaNaPastaHTML = window.location.pathname.includes("/HTML/");
   const caminhoPerfil = estaNaPastaHTML ? "perfil.html" : "HTML/perfil.html";
+  const caminhoColecaoADM = estaNaPastaHTML ? "colecaoADM.html" : "HTML/colecaoADM.html";
 
-  if (!document.getElementById("modal-auth")) {
+  // Protege colecaoADM.html caso alguém tente acessar sem ser admin
+  if (window.location.pathname.includes("colecaoADM.html")) {
+    const userAtual = JSON.parse(localStorage.getItem("usuarioLogado"));
+    if (!userAtual || userAtual.tipo !== "admin") {
+      window.location.href = "colecao.html";
+      return;
+    }
+  }
+
+  const modalAntigo = document.getElementById("modal-auth");
+  if (modalAntigo) modalAntigo.remove();
+
+  if (true) {
     const styleModal = document.createElement("style");
     styleModal.textContent = `
       .modal-overlay {
@@ -48,13 +61,15 @@ document.addEventListener("DOMContentLoaded", () => {
         width: 100%; background-color: #FFFFFF; border: 1px solid #E1D9CD;
         border-radius: 50px; padding: 12px 18px; font-size: 14px; color: #222222; outline: none;
       }
+      .campo-modal input::-ms-reveal, .campo-modal input::-ms-clear { display: none; }
       .campo-modal input:focus { border-color: #0A436C; box-shadow: 0 0 0 3px rgba(10, 67, 108, 0.1); }
       .campo-modal input.input-erro { border-color: #fa2e2a !important; }
       .input-com-icone { position: relative; display: flex; align-items: center; }
       .input-com-icone input { padding-right: 48px; }
       .btn-toggle-senha {
         position: absolute; right: 14px; background: transparent; border: none;
-        cursor: pointer; color: #777777; display: flex; align-items: center; width: 20px; height: 20px;
+        cursor: pointer; color: #777777; display: flex; align-items: center;
+        justify-content: center; width: 28px; height: 28px; z-index: 5; padding: 0;
       }
       .btn-toggle-senha svg { width: 18px; height: 18px; pointer-events: none; }
       .btn-toggle-senha .icone-olho-fechado { display: none; }
@@ -76,12 +91,6 @@ document.addEventListener("DOMContentLoaded", () => {
         border: 1px solid #178195; font-family: 'Montserrat', sans-serif; font-size: 14px;
       }
       .toast-global-auth.ativo { transform: translateY(0); opacity: 1; }
-      .badge-sacola-global {
-        position: absolute; top: -6px; right: -8px; background-color: #D95B43;
-        color: #ffffff; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px;
-        border-radius: 50px; display: flex; align-items: center; justify-content: center;
-        padding: 0 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); pointer-events: none;
-      }
     `;
     document.head.appendChild(styleModal);
 
@@ -209,6 +218,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function atualizarLinksColecaoGlobal() {
+    const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
+    const isAdmin = usuarioLogado && usuarioLogado.tipo === "admin";
+    document.querySelectorAll('a[href*="colecao.html"]').forEach((link) => {
+      if (isAdmin) {
+        link.href = link.getAttribute("href").replace("colecao.html", "colecaoADM.html");
+      }
+    });
+  }
+
   function atualizarHeaderGlobal() {
     const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
     const botoesEntrar = document.querySelectorAll("#btn-entrar-nav, .botao-entrar, .btn-entrar");
@@ -245,6 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     }
+    atualizarLinksColecaoGlobal();
   }
 
   atualizarHeaderGlobal();
@@ -283,24 +303,42 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => toast.classList.remove("ativo"), 3200);
   }
 
-  document.addEventListener("click", (e) => {
-    const btnEntrar = e.target.closest("#btn-entrar-nav, .botao-entrar, .btn-entrar, [href='#login']");
-    if (btnEntrar) {
-      e.preventDefault();
-      abrirModal("login");
-    }
-
-    const toggleSenha = e.target.closest(".btn-toggle-senha");
-    if (toggleSenha) {
-      e.preventDefault();
-      const input = toggleSenha.closest(".input-com-icone")?.querySelector("input");
-      if (input) {
-        const isPass = input.type === "password";
-        input.type = isPass ? "text" : "password";
-        toggleSenha.classList.toggle("senha-visivel", isPass);
+  // Listener único e protegido para abrir modal e alternar o olhinho de senha
+  if (!window.__mareAltaGlobalClickBound) {
+    window.__mareAltaGlobalClickBound = true;
+    document.addEventListener("click", (e) => {
+      const btnEntrar = e.target.closest("#btn-entrar-nav, .botao-entrar, .btn-entrar, [href='#login']");
+      if (btnEntrar) {
+        e.preventDefault();
+        abrirModal("login");
+        return;
       }
-    }
-  });
+
+      const toggleSenha = e.target.closest(".btn-toggle-senha");
+      if (toggleSenha) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const container = toggleSenha.closest(".input-com-icone") || toggleSenha.parentElement;
+        const input = container ? container.querySelector("input") : null;
+        if (input) {
+          const isPass = input.type === "password";
+          input.type = isPass ? "text" : "password";
+          toggleSenha.classList.toggle("senha-visivel", isPass);
+        }
+        return;
+      }
+
+      // Intercepta cliques para colecao.html se o usuário logado for admin
+      const linkColecao = e.target.closest('a[href*="colecao.html"]');
+      if (linkColecao) {
+        const userAtual = JSON.parse(localStorage.getItem("usuarioLogado"));
+        if (userAtual && userAtual.tipo === "admin") {
+          e.preventDefault();
+          window.location.href = linkColecao.getAttribute("href").replace("colecao.html", "colecaoADM.html");
+        }
+      }
+    }, true);
+  }
 
   document.getElementById("fechar-modal")?.addEventListener("click", fecharModal);
   modalAuth?.addEventListener("click", (e) => { if (e.target === modalAuth) fecharModal(); });
@@ -313,6 +351,7 @@ document.addEventListener("DOMContentLoaded", () => {
     formLogin.dataset.boundGlobal = "true";
     formLogin.addEventListener("submit", async (e) => {
       e.preventDefault();
+      e.stopImmediatePropagation();
       const email = document.getElementById("login-email").value.trim().toLowerCase();
       const senha = document.getElementById("login-senha").value;
 
@@ -346,7 +385,6 @@ document.addEventListener("DOMContentLoaded", () => {
           cidade: "Uberlândia - MG",
           foto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200"
         };
-        sessionStorage.setItem("tipoUsuario", "admin");
       } else if (email === CREDENCIAIS.cliente.email && senha === CREDENCIAIS.cliente.senha) {
         user = {
           nome: CREDENCIAIS.cliente.nome,
@@ -357,7 +395,6 @@ document.addEventListener("DOMContentLoaded", () => {
           cidade: "Uberlândia - MG",
           foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200"
         };
-        sessionStorage.setItem("tipoUsuario", "cliente");
       } else if (db && Array.isArray(db.Perfil)) {
         const perfilDb = db.Perfil.find(
           (p) => p.email_perf.toLowerCase() === email && p.senha_perf === senha
@@ -386,17 +423,22 @@ document.addEventListener("DOMContentLoaded", () => {
             cidade: endDb ? `${endDb.cidade_end} - ${endDb.estado_end}` : "Uberlândia - MG",
             foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200"
           };
-          sessionStorage.setItem("tipoUsuario", user.tipo);
         }
       }
 
       if (user) {
         localStorage.setItem("usuarioLogado", JSON.stringify(user));
+        sessionStorage.setItem("tipoUsuario", user.tipo);
         fecharModal();
         atualizarHeaderGlobal();
         notificarGlobal(`Bem-vinda(o), ${user.nome.split(" ")[0]}!`);
 
-        if (window.location.pathname.includes("carrinho.html")) {
+        // Se logou como admin, redireciona direto para colecaoADM.html (ou atualiza se já estiver lá)
+        if (user.tipo === "admin") {
+          setTimeout(() => {
+            window.location.href = caminhoColecaoADM;
+          }, 600);
+        } else if (window.location.pathname.includes("carrinho.html")) {
           setTimeout(() => window.location.reload(), 600);
         }
       } else {
@@ -412,6 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
     formCadastroGlobal.dataset.boundCadastro = "true";
     formCadastroGlobal.addEventListener("submit", function (e) {
       e.preventDefault();
+      e.stopImmediatePropagation();
 
       const nome = document.getElementById("cad-nome");
       const email = document.getElementById("cad-email");
