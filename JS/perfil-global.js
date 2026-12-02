@@ -316,6 +316,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const CHAVE_USUARIOS = "mareAltaUsuarios";
+  const CHAVE_PERFIS_FIXOS = "mareAltaPerfisSalvos";
 
   function obterUsuariosCadastrados() {
     try {
@@ -325,6 +326,56 @@ document.addEventListener("DOMContentLoaded", () => {
       return [];
     }
   }
+
+  function obterPerfisFixosSalvos() {
+    try {
+      const perfis = JSON.parse(localStorage.getItem(CHAVE_PERFIS_FIXOS) || "{}");
+      return perfis && typeof perfis === "object" ? perfis : {};
+    } catch (erro) {
+      return {};
+    }
+  }
+
+  window.sincronizarPerfilPersistente = function (usuarioAtualizado, emailAnterior) {
+    if (!usuarioAtualizado || !usuarioAtualizado.email) return;
+
+    const emailBusca = (emailAnterior || usuarioAtualizado.email).trim().toLowerCase();
+    const emailNovo = usuarioAtualizado.email.trim().toLowerCase();
+
+    const usuarios = obterUsuariosCadastrados();
+    const indice = usuarios.findIndex(
+      (u) => (usuarioAtualizado.id && u.id === usuarioAtualizado.id) || u.email === emailBusca
+    );
+
+    if (indice !== -1) {
+      usuarios[indice] = {
+        ...usuarios[indice],
+        nome: usuarioAtualizado.nome ?? usuarios[indice].nome,
+        email: emailNovo,
+        telefone: usuarioAtualizado.telefone ?? usuarios[indice].telefone,
+        cep: usuarioAtualizado.cep ?? usuarios[indice].cep,
+        cidade: usuarioAtualizado.cidade ?? usuarios[indice].cidade,
+        foto: usuarioAtualizado.foto ?? usuarios[indice].foto
+      };
+      localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(usuarios));
+    } else {
+      const perfisFixos = obterPerfisFixosSalvos();
+      const chaveBase = usuarioAtualizado.emailOriginal || emailBusca;
+      perfisFixos[chaveBase] = {
+        ...perfisFixos[chaveBase],
+        ...usuarioAtualizado,
+        email: emailNovo,
+        emailOriginal: chaveBase
+      };
+      if (emailNovo !== chaveBase) {
+        perfisFixos[emailNovo] = perfisFixos[chaveBase];
+      }
+      localStorage.setItem(CHAVE_PERFIS_FIXOS, JSON.stringify(perfisFixos));
+    }
+
+    localStorage.setItem("usuarioLogado", JSON.stringify({ ...usuarioAtualizado, email: emailNovo }));
+    atualizarHeaderGlobal();
+  };
 
   function gerarSaltSenha() {
     if (window.crypto && window.crypto.getRandomValues) {
@@ -452,25 +503,31 @@ document.addEventListener("DOMContentLoaded", () => {
           admin: { email: "admin@marealta.com", senha: "Admin123", nome: "Administrador Maré Alta" }
         };
 
+        const perfisFixos = obterPerfisFixosSalvos();
+
         if (!user && email === CREDENCIAIS.admin.email && senha === CREDENCIAIS.admin.senha) {
           user = {
             nome: CREDENCIAIS.admin.nome,
             email: CREDENCIAIS.admin.email,
+            emailOriginal: CREDENCIAIS.admin.email,
             tipo: "admin",
             telefone: "(34) 99812-3711",
             cep: "38400-100",
             cidade: "Uberlândia - MG",
-            foto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200"
+            foto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200",
+            ...(perfisFixos[CREDENCIAIS.admin.email] || {})
           };
         } else if (!user && email === CREDENCIAIS.cliente.email && senha === CREDENCIAIS.cliente.senha) {
           user = {
             nome: CREDENCIAIS.cliente.nome,
             email: CREDENCIAIS.cliente.email,
+            emailOriginal: CREDENCIAIS.cliente.email,
             tipo: "cliente",
             telefone: "(34) 99812-3711",
             cep: "38400-100",
             cidade: "Uberlândia - MG",
-            foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200"
+            foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200",
+            ...(perfisFixos[CREDENCIAIS.cliente.email] || {})
           };
         } else if (!user && db && Array.isArray(db.Perfil)) {
           const perfilDb = db.Perfil.find(
@@ -493,11 +550,13 @@ document.addEventListener("DOMContentLoaded", () => {
               cod_end: endDb ? endDb.cod_end : null,
               nome: cliDb ? cliDb.nome_cli : perfilDb.login_perf,
               email: perfilDb.email_perf,
+              emailOriginal: perfilDb.email_perf.toLowerCase(),
               tipo: perfilDb.modo_perf.toLowerCase() === "admin" ? "admin" : "cliente",
               telefone: cliDb ? cliDb.telefone_cli : "(34) 99812-3711",
               cep: cepFormatado,
               cidade: endDb ? `${endDb.cidade_end} - ${endDb.estado_end}` : "Uberlândia - MG",
-              foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200"
+              foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200",
+              ...(perfisFixos[perfilDb.email_perf.toLowerCase()] || {})
             };
           }
         }
