@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="../CSS/mareAlta.css">
     
     <style>
-        /* TRANSIÇÃO DO CABEÇALHO AO ROLAR (PADRÃO CARRINHO) */
         #cabecalho-principal {
             border-bottom: 1px solid transparent;
             transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
@@ -36,7 +35,15 @@
             padding-bottom: 60px;
         }
 
-        /* RODAPÉ PADRÃO */
+        .nota-demonstracao-sobre {
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.65);
+            margin: 18px auto 0 auto;
+            max-width: 720px;
+            font-style: italic;
+        }
+
         .rodape-principal {
             background-color: #000000;
             color: #ffffff;
@@ -104,7 +111,7 @@
             </ul>
             <div class="acoes-navegacao">
                 <a href="#" class="botao-entrar">Entrar</a>
-                <a href="#" class="icone-carrinho" aria-label="Carrinho de Compras">
+                <a href="carrinho.html" class="icone-carrinho" aria-label="Carrinho de Compras">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                         <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -180,6 +187,7 @@
                     <div class="rotulo-stat">Peças Entregues</div>
                 </div>
             </div>
+            <p class="nota-demonstracao-sobre">* Indicadores institucionais, depoimentos e campanhas apresentados são ilustrativos para fins de demonstração do projeto.</p>
         </section>
     </div>
 
