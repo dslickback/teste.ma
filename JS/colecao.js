@@ -59,7 +59,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     const footerCategories = document.getElementById("footerCategories");
     const genderBtns = document.querySelectorAll(".gender-btn");
 
-    let generoAtual = window.location.hash === "#feminino" ? "feminino" : "masculino";
+    const paramsUrl = new URLSearchParams(window.location.search);
+    const produtoUrlId = Number(paramsUrl.get("produto")) || null;
+
+    let generoInicial = window.location.hash === "#feminino" ? "feminino" : "masculino";
+    if (produtoUrlId && dadosBanco && Array.isArray(dadosBanco.Produto)) {
+        const prodEncontrado = dadosBanco.Produto.find(p => Number(p.cod_prod) === produtoUrlId);
+        if (prodEncontrado && prodEncontrado.genero) {
+            generoInicial = prodEncontrado.genero;
+        }
+    }
+
+    let generoAtual = generoInicial;
     let filtroAtual = "Todos";
     let mostrandoTodos = false;
 
@@ -643,4 +654,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     trocarGenero(generoAtual);
+
+    if (produtoUrlId) {
+        const listaCompleta = obterListaProdutos();
+        const produtoAlvo = listaCompleta.find(p => Number(p.cod_prod) === produtoUrlId);
+        if (produtoAlvo) {
+            mostrandoTodos = true;
+            renderProdutos();
+            window.abrirQuickViewProduto(produtoAlvo);
+            window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+        }
+    }
 });
