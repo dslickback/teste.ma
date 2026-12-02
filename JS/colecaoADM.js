@@ -47,13 +47,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    if (!Array.isArray(dadosBanco.Categoria)) {
-        dadosBanco.Categoria = [];
-    }
-
-    if (!Array.isArray(dadosBanco.Estoque)) {
-        dadosBanco.Estoque = [];
-    }
+    if (!Array.isArray(dadosBanco.Categoria)) dadosBanco.Categoria = [];
+    if (!Array.isArray(dadosBanco.Estoque)) dadosBanco.Estoque = [];
 
     const configuracoes = {
         masculino: {
@@ -142,9 +137,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         const toastMsg = toast.querySelector("#toast-mensagem");
-        if (toastMsg) {
-            toastMsg.textContent = mensagem;
-        }
+        if (toastMsg) toastMsg.textContent = mensagem;
 
         toast.style.transform = "translateY(0)";
         toast.style.opacity = "1";
@@ -180,6 +173,33 @@ document.addEventListener("DOMContentLoaded", async () => {
         localStorage.setItem("mare_alta_db", JSON.stringify(dadosBanco));
         renderProdutos();
     }
+
+    window.excluirProdutoADM = function (codProd) {
+        const prod = dadosBanco.Produto.find(p => Number(p.cod_prod) === Number(codProd));
+        if (!prod) return;
+        dadosBanco.Produto = dadosBanco.Produto.filter(p => Number(p.cod_prod) !== Number(codProd));
+        dadosBanco.Estoque = dadosBanco.Estoque.filter(e => Number(e.cod_prod) !== Number(codProd));
+        salvarEAtualizar();
+        exibirToastADM(`Peça "${prod.nome_prod}" removida do catálogo.`);
+    };
+
+    window.reporEstoqueADM = function (btn, codProd) {
+        const card = btn.closest(".product-card");
+        const sizeAtivo = card ? card.querySelector(".size-btn.active") : null;
+        const tam = sizeAtivo ? sizeAtivo.dataset.size : "M";
+        const regEstoque = dadosBanco.Estoque.find(e => Number(e.cod_prod) === Number(codProd));
+
+        if (regEstoque) {
+            if (!regEstoque.grade_estoque) {
+                regEstoque.grade_estoque = { PP: 3, P: 5, M: 6, G: 4, GG: 2 };
+            }
+            regEstoque.grade_estoque[tam] = (Number(regEstoque.grade_estoque[tam]) || 0) + 1;
+            regEstoque.quantidade_esto = Object.values(regEstoque.grade_estoque).reduce((a, b) => a + (Number(b) || 0), 0);
+            regEstoque.data_atualizacao_esto = new Date().toISOString().slice(0, 10);
+            salvarEAtualizar();
+            exibirToastADM(`+1 unidade adicionada ao tamanho ${tam}!`);
+        }
+    };
 
     function atualizarCategoriasModal() {
         if (!selectCat) return;
@@ -242,7 +262,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 nome_prod: nomeProduto,
                 preco_prod: precoFormatado,
                 preco_antigo_prod: antigoFormatado,
-                descricao_prod: "",
+                descricao_prod: "Nova peça exclusiva cadastrada pela gestão Maré Alta.",
                 tamanho_prod: "M",
                 tamanhos: gradeTamanhos,
                 cor_prod: novasCores[0] || "Preto",
@@ -313,7 +333,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         return { botoesHtml, textoEstoque };
     }
 
-
     function gerarAvaliacaoProduto(codProd) {
         if (dadosBanco && Array.isArray(dadosBanco.Avaliacao_Produto)) {
             const avals = dadosBanco.Avaliacao_Produto.filter(a => Number(a.cod_prod) === Number(codProd));
@@ -327,7 +346,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         const total = 18 + ((id * 13) % 75);
         return `${nota} (${total})`;
     }
-
 
     function renderProdutos() {
         const busca = searchInput ? searchInput.value.trim().toLowerCase() : "";
@@ -362,8 +380,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             const { botoesHtml, textoEstoque } = criarTamanhos(grade);
             return `
             <article class="product-card" data-cod="${produto.cod_prod}">
-                <div class="image-wrapper">
+                <div class="image-wrapper" style="position:relative;">
                     ${badgeHtml}
+                    <div style="position:absolute;bottom:10px;right:10px;display:flex;gap:6px;z-index:10;">
+                        <button type="button" onclick="reporEstoqueADM(this, ${produto.cod_prod})" title="Repor +1 unidade no tamanho selecionado" style="background:#0A436C;color:#fff;border:none;border-radius:50px;padding:6px 11px;font-size:11px;font-weight:600;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.25);">+1 Estoque</button>
+                        <button type="button" onclick="excluirProdutoADM(${produto.cod_prod})" title="Excluir peça" style="background:#D95B43;color:#fff;border:none;border-radius:50px;padding:6px 10px;font-size:11px;font-weight:600;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.25);">Excluir</button>
+                    </div>
                     <img src="${produto.img}" alt="${produto.nome_prod}" loading="lazy" onerror="this.src='https://placehold.co/600x800/e2e8f0/1e293b?text=Sem+Imagem'">
                 </div>
                 <div class="card-info">
@@ -371,7 +393,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <h3 class="product-title">${produto.nome_prod}</h3>
                     <div class="rating">
                         <span class="stars">★★★★★</span>
-                       <span class="score">${gerarAvaliacaoProduto(produto.cod_prod)}</span>
+                        <span class="score">${gerarAvaliacaoProduto(produto.cod_prod)}</span>
                     </div>
                     <div class="card-footer">
                         <div class="price-container">
@@ -393,9 +415,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             `;
         }).join("");
 
-        if (grid) {
-            grid.innerHTML = addCardHTML + produtosHTML;
-        }
+        if (grid) grid.innerHTML = addCardHTML + produtosHTML;
 
         if (emptyState) {
             emptyState.classList.toggle("visible", filtrados.length === 0 && filtroAtual !== "Todos");
