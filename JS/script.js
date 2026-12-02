@@ -207,7 +207,30 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const formCadastro = document.getElementById('form-cadastro');
   const btnCadastroSubmit = document.getElementById('btn-cadastro-submit');
+// Formatação e limitação do número de celular
+const campoCelular = document.getElementById('cad-celular');
 
+if (campoCelular) {
+    campoCelular.addEventListener('input', function() {
+
+        // Remove tudo que não for número e limita a 11 dígitos
+        const numeros = this.value.replace(/\D/g, '').slice(0, 11);
+
+        // Aplica a formatação do celular brasileiro
+        if (numeros.length <= 2) {
+            this.value = numeros.length === 2
+                ? `(${numeros})`
+                : numeros ? `(${numeros}` : '';
+        } else {
+            const ddd = numeros.slice(0, 2);
+            const numero = numeros.slice(2);
+
+            this.value = numero.length <= 5
+                ? `(${ddd}) ${numero}`
+                : `(${ddd}) ${numero.slice(0, 5)}-${numero.slice(5)}`;
+        }
+    });
+}
   if (formCadastro) {
     formCadastro.addEventListener('submit', function(e) {
       e.preventDefault();
@@ -215,20 +238,27 @@ document.addEventListener('DOMContentLoaded', function() {
       const email = document.getElementById('cad-email');
       const senha = document.getElementById('cad-senha');
       const confirmar = document.getElementById('cad-confirmar');
+      const celular = document.getElementById('cad-celular');
 
       let erros = [];
-      if (!nome.value) erros.push(nome);
-      if (!email.value) erros.push(email);
-      if (!senha.value) erros.push(senha);
 
-      if (senha.value !== confirmar.value || !confirmar.value) {
-        erros.push(senha, confirmar);
-      }
+if (!nome.value) erros.push(nome);
+if (!email.value) erros.push(email);
+if (!senha.value) erros.push(senha);
 
-      if (erros.length > 0) {
-        dispararErroBotao(btnCadastroSubmit, erros);
-        return;
-      }
+if (senha.value !== confirmar.value || !confirmar.value) {
+    erros.push(senha, confirmar);
+}
+
+// Validação do celular
+if (celular.value.trim() && celular.value.replace(/\D/g, '').length !== 11) {
+    erros.push(celular);
+}
+
+if (erros.length > 0) {
+    dispararErroBotao(btnCadastroSubmit, erros);
+    return;
+}
 
       const novoUsuario = {
         nome: nome.value,
