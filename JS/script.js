@@ -209,6 +209,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const btnCadastroSubmit = document.getElementById('btn-cadastro-submit');
 
   if (formCadastro) {
+    formCadastro.dataset.boundCadastro = 'true';
     formCadastro.addEventListener('submit', function(e) {
       e.preventDefault();
       const nome = document.getElementById('cad-nome');
