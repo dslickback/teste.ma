@@ -503,9 +503,16 @@
                         <input type="email" id="cad-email" required>
                     </div>
                     <div class="campo-modal">
-                        <label for="cad-celular">Celular</label>
-                        <input type="tel" id="cad-celular" placeholder="(00) 00000-0000">
-                    </div>
+    <label for="cad-celular">Celular</label>
+    <input
+        type="tel"
+        id="cad-celular"
+        placeholder="(00) 00000-0000"
+        maxlength="15"
+        inputmode="numeric"
+        autocomplete="tel"
+    >
+</div>
                     <div class="campo-modal">
                         <label for="cad-senha">Senha</label>
                         <div class="input-com-icone">
