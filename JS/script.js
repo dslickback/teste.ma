@@ -100,145 +100,30 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  document.addEventListener('click', function(e) {
-    const botaoToggle = e.target.closest('.btn-toggle-senha');
-    if (!botaoToggle) return;
+  if (btnFecharModal) btnFecharModal.addEventListener('click', fecharModalAuth);
 
-    e.preventDefault();
+  if (modalAuth) {
+    modalAuth.addEventListener('click', function(e) {
+      if (e.target === modalAuth) fecharModalAuth();
+    });
+  }
 
-    const containerInput = botaoToggle.closest('.input-com-icone');
-    if (!containerInput) return;
-
-    const inputSenha = containerInput.querySelector('input');
-    if (!inputSenha) return;
-
-    const eSenha = inputSenha.type === 'password';
-    inputSenha.type = eSenha ? 'text' : 'password';
-
-    botaoToggle.classList.toggle('senha-visivel', eSenha);
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modalAuth && modalAuth.classList.contains('ativo')) {
+      fecharModalAuth();
+    }
   });
 
-  function dispararErroBotao(botao, camposComErro = []) {
-    botao.classList.remove('tremer');
-    void botao.offsetWidth;
-    botao.classList.add('tremer');
-
-    camposComErro.forEach(campo => {
-      if (campo) {
-        campo.classList.add('input-erro');
-        campo.addEventListener('input', () => campo.classList.remove('input-erro'), { once: true });
-      }
-    });
-
-    setTimeout(() => {
-      botao.classList.remove('tremer');
-    }, 450);
-  }
-
-  const formLogin = document.getElementById('form-login');
-  const btnLoginSubmit = document.getElementById('btn-login-submit');
-
-  const CREDENCIAIS = {
-    cliente: { email: 'cliente@marealta.com', senha: 'Cliente123', nome: 'Marina Silva' },
-    admin: { email: 'admin@marealta.com', senha: 'Admin123', nome: 'Administrador Maré Alta' }
-  };
-
-  if (formLogin) {
-    formLogin.addEventListener('submit', function(e) {
-      e.preventDefault();
-
-      const email = document.getElementById('login-email');
-      const senha = document.getElementById('login-senha');
-      const emailDigitado = email.value.trim().toLowerCase();
-      const senhaDigitada = senha.value;
-
-      let usuarioAutenticado = null;
-
-      if (emailDigitado === CREDENCIAIS.admin.email && senhaDigitada === CREDENCIAIS.admin.senha) {
-        usuarioAutenticado = {
-          nome: CREDENCIAIS.admin.nome,
-          email: CREDENCIAIS.admin.email,
-          tipo: 'admin',
-          foto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'
-        };
-        sessionStorage.setItem('tipoUsuario', 'admin');
-      } else if (emailDigitado === CREDENCIAIS.cliente.email && senhaDigitada === CREDENCIAIS.cliente.senha) {
-        usuarioAutenticado = {
-          nome: CREDENCIAIS.cliente.nome,
-          email: CREDENCIAIS.cliente.email,
-          tipo: 'cliente',
-          foto: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200'
-        };
-        sessionStorage.setItem('tipoUsuario', 'cliente');
-      }
-
-      if (usuarioAutenticado) {
-        localStorage.setItem('usuarioLogado', JSON.stringify(usuarioAutenticado));
-        fecharModalAuth();
-        atualizarInterfaceUsuario();
-        window.mostrarToast(`Bem-vinda(o) de volta, ${usuarioAutenticado.nome.split(' ')[0]}!`);
-      } else {
-        dispararErroBotao(btnLoginSubmit, [email, senha]);
-      }
-    });
-  }
-
-  const formCadastro = document.getElementById('form-cadastro');
-  const btnCadastroSubmit = document.getElementById('btn-cadastro-submit');
-
-  if (formCadastro) {
-    formCadastro.dataset.boundCadastro = 'true';
-    formCadastro.addEventListener('submit', function(e) {
-      e.preventDefault();
-      const nome = document.getElementById('cad-nome');
-      const email = document.getElementById('cad-email');
-      const senha = document.getElementById('cad-senha');
-      const confirmar = document.getElementById('cad-confirmar');
-      const celular = document.getElementById('cad-celular');
-
-      let erros = [];
-
-if (!nome.value) erros.push(nome);
-if (!email.value) erros.push(email);
-if (!senha.value) erros.push(senha);
-
-if (senha.value !== confirmar.value || !confirmar.value) {
-    erros.push(senha, confirmar);
-}
-
-// Validação do celular
-if (celular.value.trim() && celular.value.replace(/\D/g, '').length !== 11) {
-    erros.push(celular);
-}
-
-if (erros.length > 0) {
-    dispararErroBotao(btnCadastroSubmit, erros);
-    return;
-}
-
-      const novoUsuario = {
-    nome: nome.value,
-    email: email.value,
-    telefone: celular.value,
-    tipo: 'cliente',
-    foto: `https://ui-avatars.com/api/?name=${encodeURIComponent(nome.value)}&background=178195&color=fff`
-};
-      localStorage.setItem('usuarioLogado', JSON.stringify(novoUsuario));
-      sessionStorage.setItem('tipoUsuario', 'cliente');
-
-      fecharModalAuth();
-      atualizarInterfaceUsuario();
-      window.mostrarToast('Conta criada com sucesso!');
-    });
-  }
-
   document.addEventListener('click', function(e) {
-    const linkColecao = e.target.closest('.links-navegacao a[href="HTML/colecao.html"], .coluna-links-rodape a[href="HTML/colecao.html"]');
+    const linkColecao = e.target.closest('.links-navegacao a[href*="colecao.html"], .coluna-links-rodape a[href*="colecao.html"]');
     if (!linkColecao) return;
 
-    e.preventDefault();
-    const tipoUsuario = sessionStorage.getItem('tipoUsuario');
-    window.location.href = (tipoUsuario === 'admin') ? 'HTML/colecaoADM.html' : 'HTML/colecao.html';
+    const userAtual = JSON.parse(localStorage.getItem('usuarioLogado'));
+    const isAdmin = (userAtual && userAtual.tipo === 'admin') || sessionStorage.getItem('tipoUsuario') === 'admin';
+    if (isAdmin) {
+      e.preventDefault();
+      window.location.href = 'HTML/colecaoADM.html';
+    }
   });
 
   const formContato = document.getElementById('form-contato-principal');
@@ -384,6 +269,4 @@ if (erros.length > 0) {
     window.addEventListener('resize', () => centralizarDepoimento(false));
     centralizarDepoimento(false);
   }
-
-  
 });
