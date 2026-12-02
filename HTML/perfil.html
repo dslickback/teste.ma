@@ -584,6 +584,30 @@
 
         preencherDados();
 
+        // Carrega pedidos reais finalizados no carrinho
+        const pedidosGerados = JSON.parse(localStorage.getItem('mare_alta_pedidos')) || {};
+        const listaCodigos = Object.keys(pedidosGerados);
+        if (listaCodigos.length > 0) {
+            const totalPedidos = 2 + listaCodigos.length;
+            $('.btn-aba-perfil').eq(1).text(`Meus Pedidos (${totalPedidos})`);
+            listaCodigos.reverse().forEach(cod => {
+                const ped = pedidosGerados[cod];
+                $('#aba-pedidos').prepend(`
+                    <div class="cartao-pedido">
+                        <div class="info-pedido">
+                            <h4>Pedido #${ped.codigo}</h4>
+                            <p>Previsão: ${ped.previsao} • <strong>${ped.transportadora}</strong></p>
+                            <p style="margin-top: 4px; font-size: 12px; color: #888;">${ped.produto}</p>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span class="status-badge status-transito">${ped.status}</span>
+                            <a href="rastreio.html" style="font-size:12px;color:#0A436C;font-weight:600;">Rastrear</a>
+                        </div>
+                    </div>
+                `);
+            });
+        }
+
         $('#input-cep').on('input', function () {
             let cep = $(this).val().replace(/\D/g, '');
             if (cep.length > 5) {
