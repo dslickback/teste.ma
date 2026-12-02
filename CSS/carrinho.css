@@ -824,3 +824,24 @@ body {
   transform: translateY(0);
   opacity: 1;
 }
+
+.btn-finalizar-compra {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  background-color: #0d1322;
+  color: #ffffff;
+  border: none;
+  padding: 14px 24px;
+  border-radius: 50px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+  box-shadow: 0 6px 16px rgba(13, 19, 34, 0.25);
+}
+
+.btn-finalizar-compra:hover {
+  background-color: var(--accent-color);
+  transform: translateY(-2px);
+}
