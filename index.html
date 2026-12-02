@@ -158,7 +158,7 @@
     <section class="secao-produtos" id="produtos">
         <h2 class="titulo-produtos">Destaques da <span class="destaque-dourado-italic">Coleção</span></h2>
         <div class="grid-produtos">
-            <div class="cartao-produto">
+            <div class="cartao-produto" data-cod-prod="1">
                 <div class="wrapper-img-produto">
                     <div class="badges-container">
                         <span class="badge-produto badge-novo">Novo</span>
@@ -168,13 +168,13 @@
                 </div>
                 <div class="info-produto">
                     <h3>Maiô Estrela Degradê Azul</h3>
-                    <div class="avaliacao-card">★★★★★ <span>(48)</span></div>
+                    <div class="avaliacao-card">★★★★★ <span>5.0 (1)</span></div>
                     <p class="preco-card"><span class="preco-antigo-card">R$ 289,90</span> R$ 239,90</p>
                     <span class="parcelamento-card">ou 10x de R$ 23,99 sem juros</span>
-                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html#feminino'">Ver Detalhes</button>
+                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html?produto=1#feminino'">Ver Detalhes</button>
                 </div>
             </div>
-            <div class="cartao-produto">
+            <div class="cartao-produto" data-cod-prod="2">
                 <div class="wrapper-img-produto">
                     <div class="badges-container">
                         <span class="badge-produto badge-novo">Novo</span>
@@ -183,43 +183,43 @@
                     <img src="imgs/biqui-2.png" alt="Biquíni Cortininha Sol Amarelo">
                 </div>
                 <div class="info-produto">
-                    <h3>Biquíni Cortininha Sol</h3>
-                    <div class="avaliacao-card">★★★★★ <span>(64)</span></div>
+                    <h3>Biquíni Cortininha Sol Amarelo</h3>
+                    <div class="avaliacao-card">★★★★★ <span>4.8 (44)</span></div>
                     <p class="preco-card"><span class="preco-antigo-card">R$ 199,90</span> R$ 159,90</p>
                     <span class="parcelamento-card">ou 10x de R$ 15,99 sem juros</span>
-                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html#feminino'">Ver Detalhes</button>
+                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html?produto=2#feminino'">Ver Detalhes</button>
                 </div>
             </div>
-            <div class="cartao-produto">
+            <div class="cartao-produto" data-cod-prod="13">
                 <div class="wrapper-img-produto">
                     <div class="badges-container">
                         <span class="badge-produto badge-novo">Novo</span>
                         <span class="badge-produto badge-desconto">-21%</span>
                     </div>
-                    <img src="imgs/sunga-1.png" alt="Bermuda Praia Ilha Tropical">
+                    <img src="imgs/sunga-1.png" alt="Short Praia Ilha Tropical">
                 </div>
                 <div class="info-produto">
-                    <h3>Bermuda Praia Ilha Tropical</h3>
-                    <div class="avaliacao-card">★★★★★ <span>(37)</span></div>
+                    <h3>Short Praia Ilha Tropical</h3>
+                    <div class="avaliacao-card">★★★★★ <span>4.9 (37)</span></div>
                     <p class="preco-card"><span class="preco-antigo-card">R$ 189,90</span> R$ 149,90</p>
                     <span class="parcelamento-card">ou 10x de R$ 14,99 sem juros</span>
-                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html'">Ver Detalhes</button>
+                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html?produto=13'">Ver Detalhes</button>
                 </div>
             </div>
-            <div class="cartao-produto">
+            <div class="cartao-produto" data-cod-prod="3">
                 <div class="wrapper-img-produto">
                     <div class="badges-container">
                         <span class="badge-produto badge-novo">Novo</span>
                         <span class="badge-produto badge-desconto">-15%</span>
                     </div>
-                    <img src="imgs/biqui-3.png" alt="Kit 3 Peças Tricô Listrado Marinho">
+                    <img src="imgs/biqui-3.png" alt="Conjunto 3 Peças Tricô Listrado">
                 </div>
                 <div class="info-produto">
-                    <h3>Kit 3 Peças Tricô Listrado</h3>
-                    <div class="avaliacao-card">★★★★★ <span>(52)</span></div>
+                    <h3>Conjunto 3 Peças Tricô Listrado</h3>
+                    <div class="avaliacao-card">★★★★★ <span>4.9 (57)</span></div>
                     <p class="preco-card"><span class="preco-antigo-card">R$ 389,90</span> R$ 329,90</p>
                     <span class="parcelamento-card">ou 10x de R$ 32,99 sem juros</span>
-                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html#feminino'">Ver Detalhes</button>
+                    <button class="btn-comprar" onclick="window.location.href='HTML/colecao.html?produto=3#feminino'">Ver Detalhes</button>
                 </div>
             </div>
         </div>
@@ -503,16 +503,16 @@
                         <input type="email" id="cad-email" required>
                     </div>
                     <div class="campo-modal">
-    <label for="cad-celular">Celular</label>
-    <input
-        type="tel"
-        id="cad-celular"
-        placeholder="(00) 00000-0000"
-        maxlength="15"
-        inputmode="numeric"
-        autocomplete="tel"
-    >
-</div>
+                        <label for="cad-celular">Celular</label>
+                        <input
+                            type="tel"
+                            id="cad-celular"
+                            placeholder="(00) 00000-0000"
+                            maxlength="15"
+                            inputmode="numeric"
+                            autocomplete="tel"
+                        >
+                    </div>
                     <div class="campo-modal">
                         <label for="cad-senha">Senha</label>
                         <div class="input-com-icone">
@@ -576,7 +576,6 @@
         </div>
     </div>
 
-
     <div id="toast-sucesso" class="toast-notificacao">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E0BA79" stroke-width="2.5">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -587,5 +586,48 @@
 
     <script src="JS/script.js"></script>
     <script src="JS/perfil-global.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            let dadosBanco = null;
+            try {
+                dadosBanco = JSON.parse(localStorage.getItem("mare_alta_db"));
+            } catch (e) {
+                dadosBanco = null;
+            }
+
+            if (!dadosBanco || !Array.isArray(dadosBanco.Produto)) {
+                try {
+                    const resp = await fetch("JSON/produtos.json");
+                    const json = await resp.json();
+                    dadosBanco = json.Mare_Alta;
+                    localStorage.setItem("mare_alta_db", JSON.stringify(dadosBanco));
+                } catch (e) {
+                    dadosBanco = null;
+                }
+            }
+
+            function obterResumoAvaliacao(codProd) {
+                if (dadosBanco && Array.isArray(dadosBanco.Avaliacao_Produto)) {
+                    const avals = dadosBanco.Avaliacao_Produto.filter(a => Number(a.cod_prod) === Number(codProd));
+                    if (avals.length > 0) {
+                        const media = (avals.reduce((acc, a) => acc + Number(a.nota_ava), 0) / avals.length).toFixed(1);
+                        return `${media} (${avals.length})`;
+                    }
+                }
+                const id = Number(codProd) || 1;
+                const nota = (4.6 + (id % 5) * 0.1).toFixed(1);
+                const total = 18 + ((id * 13) % 75);
+                return `${nota} (${total})`;
+            }
+
+            document.querySelectorAll(".cartao-produto[data-cod-prod]").forEach((card) => {
+                const codProd = Number(card.dataset.codProd);
+                const spanAval = card.querySelector(".avaliacao-card span");
+                if (spanAval) {
+                    spanAval.textContent = obterResumoAvaliacao(codProd);
+                }
+            });
+        });
+    </script>
 </body>
 </html>
