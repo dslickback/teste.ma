@@ -23,16 +23,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const produtosPadrao = {
         masculino: [
-            { cod_prod: 13, cat: "Bermuda", nome: "Short Praia Ilha Tropical", preco: "R$ 149,90", antigo: "R$ 189,90", img: "../imgs/sunga-1.png", cores: ["ivory", "navy"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 3, P: 6, M: 7, G: 5, GG: 3 } },
-            { cod_prod: 14, cat: "Bermuda", nome: "Short Praia Azul Horizonte", preco: "R$ 129,90", antigo: "R$ 159,90", img: "../imgs/sunga-2.png", cores: ["cornflowerblue", "black"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 4, P: 7, M: 8, G: 6, GG: 3 } },
-            { cod_prod: 16, cat: "Bermuda", nome: "Short Tricô Listrado Resort", preco: "R$ 179,90", antigo: "R$ 219,90", img: "../imgs/sunga-4.png", cores: ["navy", "white", "saddlebrown"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 0, P: 3, M: 4, G: 3, GG: 1 } },
-            { cod_prod: 15, cat: "Sunga", nome: "Sunga Boxer Clássica Marinho", preco: "R$ 89,90", antigo: "R$ 119,90", img: "../imgs/sunga-3.png", cores: ["navy", "black"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 5, P: 9, M: 10, G: 7, GG: 4 } }
+            { cod_prod: 13, cat: "Bermuda", nome: "Short Praia Ilha Tropical", descricao: "Tecido leve de secagem ultra-rápida com estampa tropical exclusiva, cós elástico com cordão ajustável e proteção UV50+.", preco: "R$ 149,90", antigo: "R$ 189,90", img: "../imgs/sunga-1.png", cores: ["ivory", "navy"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 3, P: 6, M: 7, G: 5, GG: 3 } },
+            { cod_prod: 14, cat: "Bermuda", nome: "Short Praia Azul Horizonte", descricao: "Modelagem confortável acima do joelho, bolsos laterais telados para drenagem da água e toque macio.", preco: "R$ 129,90", antigo: "R$ 159,90", img: "../imgs/sunga-2.png", cores: ["cornflowerblue", "black"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 4, P: 7, M: 8, G: 6, GG: 3 } },
+            { cod_prod: 16, cat: "Bermuda", nome: "Short Tricô Listrado Resort", descricao: "Acabamento texturizado estilo resort com caimento alfaiataria leve, ideal para transição da praia ao pós-sol.", preco: "R$ 179,90", antigo: "R$ 219,90", img: "../imgs/sunga-4.png", cores: ["navy", "white", "saddlebrown"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 0, P: 3, M: 4, G: 3, GG: 1 } },
+            { cod_prod: 15, cat: "Sunga", nome: "Sunga Boxer Clássica Marinho", descricao: "Poliamida premium com elastano de alta resistência ao cloro e sal marinho, forro duplo e ajuste interno.", preco: "R$ 89,90", antigo: "R$ 119,90", img: "../imgs/sunga-3.png", cores: ["navy", "black"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 5, P: 9, M: 10, G: 7, GG: 4 } }
         ],
         feminino: [
-            { cod_prod: 1, cat: "Maiô", nome: "Maiô Estrela Degradê Azul", preco: "R$ 239,90", antigo: "R$ 289,90", img: "../imgs/biqui-1.png", cores: ["deepskyblue", "teal"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 2, P: 5, M: 6, G: 4, GG: 3 } },
-            { cod_prod: 2, cat: "Biquíni", nome: "Biquíni Cortininha Sol Amarelo", preco: "R$ 159,90", antigo: "R$ 199,90", img: "../imgs/biqui-2.png", cores: ["khaki", "gold"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 0, P: 4, M: 5, G: 4, GG: 2 } },
-            { cod_prod: 3, cat: "Kit", nome: "Conjunto 3 Peças Tricô Listrado", preco: "R$ 329,90", antigo: "R$ 389,90", img: "../imgs/biqui-3.png", cores: ["navy", "beige"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 1, P: 3, M: 4, G: 3, GG: 1 } },
-            { cod_prod: 4, cat: "Biquíni", nome: "Biquíni Azulejo Português", preco: "R$ 189,90", antigo: "R$ 229,90", img: "../imgs/biqui-4.png", cores: ["royalblue", "white"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 3, P: 5, M: 5, G: 3, GG: 2 } }
+            { cod_prod: 1, cat: "Maiô", nome: "Maiô Estrela Degradê Azul", descricao: "Maiô com decote anatômico, estampa degradê inspirada no mar e tecido biodegradável com proteção solar UV50+.", preco: "R$ 239,90", antigo: "R$ 289,90", img: "../imgs/biqui-1.png", cores: ["deepskyblue", "teal"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 2, P: 5, M: 6, G: 4, GG: 3 } },
+            { cod_prod: 2, cat: "Biquíni", nome: "Biquíni Cortininha Sol Amarelo", descricao: "Top cortininha com bojo removível e calcinha de amarração lateral com ponteiras douradas anticorrosivas.", preco: "R$ 159,90", antigo: "R$ 199,90", img: "../imgs/biqui-2.png", cores: ["khaki", "gold"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 0, P: 4, M: 5, G: 4, GG: 2 } },
+            { cod_prod: 3, cat: "Kit", nome: "Conjunto 3 Peças Tricô Listrado", descricao: "Acompanha top, calcinha cintura alta e saída de praia coordenada em tricô leve respirável.", preco: "R$ 329,90", antigo: "R$ 389,90", img: "../imgs/biqui-3.png", cores: ["navy", "beige"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 1, P: 3, M: 4, G: 3, GG: 1 } },
+            { cod_prod: 4, cat: "Biquíni", nome: "Biquíni Azulejo Português", descricao: "Estampa exclusiva em tons de azul mediterrâneo, forro macio de toque gelado e costura embutida.", preco: "R$ 189,90", antigo: "R$ 229,90", img: "../imgs/biqui-4.png", cores: ["royalblue", "white"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 3, P: 5, M: 5, G: 3, GG: 2 } }
         ]
     };
 
@@ -62,6 +62,175 @@ document.addEventListener("DOMContentLoaded", async () => {
     let generoAtual = window.location.hash === "#feminino" ? "feminino" : "masculino";
     let filtroAtual = "Todos";
     let mostrandoTodos = false;
+
+    function injetarModaisColecao() {
+        if (document.getElementById("modal-quickview-prod")) return;
+        const estilo = document.createElement("style");
+        estilo.textContent = `
+            .qv-overlay {
+                position: fixed; inset: 0; background: rgba(12, 16, 26, 0.72);
+                backdrop-filter: blur(6px); z-index: 99998; display: flex;
+                align-items: center; justify-content: center; padding: 20px;
+                opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+            }
+            .qv-overlay.ativo { opacity: 1; pointer-events: auto; }
+            .qv-box {
+                background: #F8F3EA; color: #141722; width: 100%; max-width: 760px;
+                max-height: 90vh; overflow-y: auto; border-radius: 24px; position: relative;
+                display: grid; grid-template-columns: 1fr 1.15fr; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+                font-family: 'Montserrat', sans-serif;
+            }
+            .qv-img-col { background: #e8e2d7; min-height: 360px; }
+            .qv-img-col img { width: 100%; height: 100%; object-fit: cover; display: block; }
+            .qv-info-col { padding: 32px 28px; display: flex; flex-direction: column; gap: 12px; }
+            .qv-close {
+                position: absolute; top: 14px; right: 18px; background: rgba(255,255,255,0.85);
+                border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 22px;
+                cursor: pointer; color: #141722; display: flex; align-items: center; justify-content: center;
+            }
+            .qv-cat { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #178195; font-weight: 600; }
+            .qv-title { font-family: 'Playfair Display', serif; font-size: 26px; color: #141722; line-height: 1.2; }
+            .qv-desc { font-size: 14px; line-height: 1.6; color: #444; }
+            .qv-specs { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+            .qv-spec-pill { background: #EAE2D3; color: #0A436C; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 50px; }
+            .qv-price { font-size: 22px; font-weight: 700; color: #178195; }
+            .qv-old { font-size: 14px; color: #888; text-decoration: line-through; margin-left: 8px; font-weight: 400; }
+            .qv-sizes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+            .qv-size-btn {
+                padding: 7px 14px; border-radius: 50px; border: 1.5px solid #cbd5e1;
+                background: #fff; font-weight: 600; font-size: 12px; cursor: pointer;
+            }
+            .qv-size-btn.active { background: #0A436C; color: #fff; border-color: #0A436C; }
+            .qv-size-btn:disabled { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+            .btn-guia-medidas {
+                background: none; border: none; color: #178195; font-size: 11px; font-weight: 600;
+                text-decoration: underline; cursor: pointer; margin-left: auto;
+            }
+            .tabela-medidas { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; text-align: center; }
+            .tabela-medidas th { background: #0A436C; color: #fff; padding: 10px; }
+            .tabela-medidas td { border-bottom: 1px solid #ddd; padding: 9px; color: #222; }
+            @media (max-width: 700px) {
+                .qv-box { grid-template-columns: 1fr; }
+                .qv-img-col { max-height: 280px; }
+            }
+        `;
+        document.head.appendChild(estilo);
+
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="modal-quickview-prod" class="qv-overlay">
+                <div class="qv-box">
+                    <button type="button" class="qv-close" id="fechar-qv">×</button>
+                    <div class="qv-img-col"><img id="qv-img" src="" alt=""></div>
+                    <div class="qv-info-col">
+                        <span class="qv-cat" id="qv-cat"></span>
+                        <h3 class="qv-title" id="qv-title"></h3>
+                        <p class="qv-desc" id="qv-desc"></p>
+                        <div class="qv-specs">
+                            <span class="qv-spec-pill">Proteção UV50+</span>
+                            <span class="qv-spec-pill">Secagem Rápida</span>
+                            <span class="qv-spec-pill">Toque Macio</span>
+                        </div>
+                        <div>
+                            <span class="qv-price" id="qv-price"></span>
+                            <span class="qv-old" id="qv-old"></span>
+                        </div>
+                        <div class="qv-sizes" id="qv-sizes"></div>
+                        <span id="qv-stock-text" style="font-size:12px;color:#555;"></span>
+                        <button type="button" class="btn-add-cart" id="qv-add-btn" style="margin-top:8px;">Adicionar à Sacola</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="modal-guia-medidas" class="qv-overlay">
+                <div class="qv-box" style="display:block;max-width:520px;padding:30px;">
+                    <button type="button" class="qv-close" id="fechar-guia">×</button>
+                    <span class="qv-cat">Provador Virtual</span>
+                    <h3 class="qv-title" style="margin:6px 0 12px 0;">Guia de Medidas Maré Alta</h3>
+                    <p class="qv-desc">Compare suas medidas corporais (em cm) para escolher o caimento ideal:</p>
+                    <table class="tabela-medidas">
+                        <thead>
+                            <tr><th>Tamanho</th><th>Busto / Tórax</th><th>Cintura</th><th>Quadril</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>PP (36)</strong></td><td>80 - 84 cm</td><td>62 - 66 cm</td><td>88 - 92 cm</td></tr>
+                            <tr><td><strong>P (38)</strong></td><td>85 - 89 cm</td><td>67 - 71 cm</td><td>93 - 97 cm</td></tr>
+                            <tr><td><strong>M (40)</strong></td><td>90 - 94 cm</td><td>72 - 76 cm</td><td>98 - 102 cm</td></tr>
+                            <tr><td><strong>G (42)</strong></td><td>95 - 100 cm</td><td>77 - 82 cm</td><td>103 - 108 cm</td></tr>
+                            <tr><td><strong>GG (44)</strong></td><td>101 - 106 cm</td><td>83 - 88 cm</td><td>109 - 114 cm</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `);
+
+        const modalQv = document.getElementById("modal-quickview-prod");
+        const modalGuia = document.getElementById("modal-guia-medidas");
+        document.getElementById("fechar-qv")?.addEventListener("click", () => modalQv.classList.remove("ativo"));
+        document.getElementById("fechar-guia")?.addEventListener("click", () => modalGuia.classList.remove("ativo"));
+        modalQv?.addEventListener("click", (e) => { if (e.target === modalQv) modalQv.classList.remove("ativo"); });
+        modalGuia?.addEventListener("click", (e) => { if (e.target === modalGuia) modalGuia.classList.remove("ativo"); });
+    }
+
+    injetarModaisColecao();
+
+    window.abrirGuiaMedidas = function (e) {
+        if (e) e.stopPropagation();
+        document.getElementById("modal-guia-medidas")?.classList.add("ativo");
+    };
+
+    window.abrirQuickViewProduto = function (produto) {
+        const modalQv = document.getElementById("modal-quickview-prod");
+        if (!modalQv || !produto) return;
+
+        document.getElementById("qv-img").src = produto.img;
+        document.getElementById("qv-cat").textContent = produto.cat;
+        document.getElementById("qv-title").textContent = produto.nome;
+        document.getElementById("qv-desc").textContent = produto.descricao || "Peça exclusiva da coleção Verão Maré Alta, confeccionada com tecido tecnológico de alta durabilidade, conforto térmico e proteção UV50+.";
+        document.getElementById("qv-price").textContent = produto.preco;
+        document.getElementById("qv-old").textContent = produto.antigo || "";
+
+        const grade = produto.grade_estoque || { PP: 2, P: 4, M: 5, G: 4, GG: 2 };
+        const tamanhos = Object.keys(grade);
+        const disponiveis = tamanhos.filter(t => Number(grade[t]) > 0);
+        let tamSelecionado = disponiveis.includes("M") ? "M" : (disponiveis[0] || "");
+
+        const sizesContainer = document.getElementById("qv-sizes");
+        const stockText = document.getElementById("qv-stock-text");
+        const addBtn = document.getElementById("qv-add-btn");
+
+        function renderSizesQv() {
+            sizesContainer.innerHTML = `<span style="font-size:12px;font-weight:600;">Tamanho:</span>` +
+                tamanhos.map(t => {
+                    const qtd = Number(grade[t]) || 0;
+                    return `<button type="button" class="qv-size-btn ${t === tamSelecionado ? "active" : ""}" data-tam="${t}" ${qtd <= 0 ? "disabled" : ""}>${t}</button>`;
+                }).join("") +
+                `<button type="button" class="btn-guia-medidas" onclick="abrirGuiaMedidas(event)">Guia de Medidas</button>`;
+
+            const qtdAtual = tamSelecionado ? Number(grade[tamSelecionado]) : 0;
+            stockText.textContent = tamSelecionado
+                ? `${qtdAtual} ${qtdAtual === 1 ? "unidade disponível" : "unidades disponíveis"} no tam. ${tamSelecionado}`
+                : "Produto esgotado no momento";
+            addBtn.disabled = !tamSelecionado;
+
+            sizesContainer.querySelectorAll(".qv-size-btn:not(:disabled)").forEach(b => {
+                b.addEventListener("click", () => {
+                    tamSelecionado = b.dataset.tam;
+                    renderSizesQv();
+                });
+            });
+        }
+
+        renderSizesQv();
+
+        addBtn.onclick = () => {
+            if (!tamSelecionado) return;
+            const estoqueDisp = Number(grade[tamSelecionado]) || 0;
+            adicionarItemNoStorage(produto.nome, produto.preco, produto.img, tamSelecionado, estoqueDisp);
+            modalQv.classList.remove("ativo");
+        };
+
+        modalQv.classList.add("ativo");
+    };
 
     function converterPreco(textoPreco) {
         if (!textoPreco) return 0;
@@ -122,6 +291,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     cod_prod: p.cod_prod,
                     cat: categoria,
                     nome: p.nome_prod,
+                    descricao: p.descricao_prod || "",
                     preco: p.preco_prod,
                     antigo: p.preco_antigo_prod || "",
                     img: p.img,
@@ -197,6 +367,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         return `${nota} (${total})`;
     }
 
+    let listaRenderizadaAtual = [];
+
     function renderProdutos() {
         const busca = searchInput ? searchInput.value.trim().toLowerCase() : "";
         const lista = obterListaProdutos();
@@ -212,14 +384,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const limite = mostrandoTodos ? filtrados.length : Math.min(6, filtrados.length);
         const visiveis = filtrados.slice(0, limite);
+        listaRenderizadaAtual = visiveis;
 
         if (grid) {
-            grid.innerHTML = visiveis.map(produto => {
+            grid.innerHTML = visiveis.map((produto, idx) => {
                 const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco, produto.antigo, produto.novo);
                 const { botoesHtml, textoEstoque, temEstoque } = criarTamanhos(produto.grade_estoque);
                 return `
-                <article class="product-card" data-cod="${produto.cod_prod}">
-                    <div class="image-wrapper">
+                <article class="product-card" data-cod="${produto.cod_prod}" data-idx="${idx}">
+                    <div class="image-wrapper" style="cursor:pointer;" title="Clique para ver detalhes da peça">
                         ${badgeHtml}
                         <img src="${produto.img}" alt="${produto.nome}" loading="lazy"
                              onerror="this.src='https://placehold.co/600x800/e2e8f0/1e293b?text=Sem+Imagem'">
@@ -227,11 +400,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             
                     <div class="card-info">
                         <span class="category-label">${produto.cat}</span>
-                        <h3 class="product-title">${produto.nome}</h3>
+                        <h3 class="product-title" style="cursor:pointer;">${produto.nome}</h3>
             
                         <div class="rating">
                             <span class="stars">★★★★★</span>
-                           <span class="score">${gerarAvaliacaoProduto(produto.cod_prod)}</span>
+                            <span class="score">${gerarAvaliacaoProduto(produto.cod_prod)}</span>
                         </div>
             
                         <div class="card-footer">
@@ -246,9 +419,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                             </div>
                         </div>
 
-                        <div class="size-selector">
+                        <div class="size-selector" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
                             <span class="size-label">Tam:</span>
                             ${botoesHtml}
+                            <button type="button" class="btn-guia-medidas" onclick="abrirGuiaMedidas(event)">Medidas</button>
                         </div>
                         <span class="stock-info">${textoEstoque}</span>
             
@@ -259,6 +433,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                 </article>
                 `;
             }).join("");
+
+            grid.querySelectorAll(".image-wrapper, .product-title").forEach(el => {
+                el.addEventListener("click", (e) => {
+                    const card = e.currentTarget.closest(".product-card");
+                    const prod = listaRenderizadaAtual[Number(card.dataset.idx)];
+                    if (prod) window.abrirQuickViewProduto(prod);
+                });
+            });
         }
 
         if (emptyState) {
@@ -314,24 +496,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         }, 3500);
     }
 
-    window.adicionarAoCarrinho = function(botao, nome, preco, img) {
+    function adicionarItemNoStorage(nome, preco, img, tamanhoEscolhido, estoqueDisponivel) {
         let carrinho = JSON.parse(localStorage.getItem("mare_alta_carrinho")) || [];
-        
         const precoNumerico = converterPreco(preco) || 100.00;
-        let tamanhoEscolhido = "M";
-        let estoqueDisponivel = 99;
-
-        if (botao && typeof botao.closest === "function") {
-            const card = botao.closest(".product-card");
-            const sizeAtivo = card ? card.querySelector(".size-btn.active") : null;
-            if (!sizeAtivo) {
-                exibirToastColecao("Selecione um tamanho disponível.");
-                return;
-            }
-            tamanhoEscolhido = sizeAtivo.dataset.size || sizeAtivo.textContent.trim();
-            estoqueDisponivel = Number(sizeAtivo.dataset.stock) || 0;
-        }
-
         const itemExistente = carrinho.find(item => item.nome === nome && item.tamanho === tamanhoEscolhido);
         const qtdNoCarrinho = itemExistente ? itemExistente.quantidade : 0;
 
@@ -357,7 +524,26 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         localStorage.setItem("mare_alta_carrinho", JSON.stringify(carrinho));
+        if (typeof window.atualizarBadgeCarrinho === "function") window.atualizarBadgeCarrinho();
         exibirToastColecao(`${nome} (Tam. ${tamanhoEscolhido}) adicionado à sacola!`);
+    }
+
+    window.adicionarAoCarrinho = function(botao, nome, preco, img) {
+        let tamanhoEscolhido = "M";
+        let estoqueDisponivel = 99;
+
+        if (botao && typeof botao.closest === "function") {
+            const card = botao.closest(".product-card");
+            const sizeAtivo = card ? card.querySelector(".size-btn.active") : null;
+            if (!sizeAtivo) {
+                exibirToastColecao("Selecione um tamanho disponível.");
+                return;
+            }
+            tamanhoEscolhido = sizeAtivo.dataset.size || sizeAtivo.textContent.trim();
+            estoqueDisponivel = Number(sizeAtivo.dataset.stock) || 0;
+        }
+
+        adicionarItemNoStorage(nome, preco, img, tamanhoEscolhido, estoqueDisponivel);
     };
 
     window.adicionarECorrerParaCarrinho = window.adicionarAoCarrinho;
