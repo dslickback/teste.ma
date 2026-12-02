@@ -180,8 +180,10 @@ if (campoCelular) {
         const numeros = this.value.replace(/\D/g, "").slice(0, 11);
 
         if (numeros.length <= 2) {
-            this.value = numeros ? `(${numeros}` : "";
-        } else {
+    this.value = numeros.length === 2
+        ? `(${numeros})`
+        : numeros ? `(${numeros}` : "";
+} else {
             const ddd = numeros.slice(0, 2);
             const numero = numeros.slice(2);
 
@@ -310,7 +312,82 @@ if (campoCelular) {
             db = null;
           }
         }
+    // Processamento global do cadastro
+    const formCadastro = document.getElementById("form-cadastro");
 
+    if (formCadastro && !formCadastro.dataset.boundCadastro) {
+        formCadastro.dataset.boundCadastro = "true";
+
+        formCadastro.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const nome = document.getElementById("cad-nome");
+            const email = document.getElementById("cad-email");
+            const celular = document.getElementById("cad-celular");
+            const senha = document.getElementById("cad-senha");
+            const confirmar = document.getElementById("cad-confirmar");
+            const btnCadastro = document.getElementById("btn-cadastro-submit");
+
+            const erros = [];
+
+            // Validação dos campos obrigatórios
+            if (!nome.value.trim()) erros.push(nome);
+            if (!email.value.trim() || !email.validity.valid) erros.push(email);
+            if (!senha.value) erros.push(senha);
+
+            // Conferência das senhas
+            if (!confirmar.value || senha.value !== confirmar.value) {
+                erros.push(senha, confirmar);
+            }
+
+            // Validação do celular (opcional)
+            const numeroCelular = celular.value.replace(/\D/g, "");
+
+            if (celular.value.trim() && numeroCelular.length !== 11) {
+                erros.push(celular);
+            }
+
+            // Exibição dos erros
+            if (erros.length > 0) {
+                btnCadastro.classList.remove("tremer");
+                void btnCadastro.offsetWidth;
+                btnCadastro.classList.add("tremer");
+
+                [...new Set(erros)].forEach(campo => {
+                    campo.classList.add("input-erro");
+
+                    campo.addEventListener("input", () => {
+                        campo.classList.remove("input-erro");
+                    }, { once: true });
+                });
+
+                setTimeout(() => {
+                    btnCadastro.classList.remove("tremer");
+                }, 450);
+
+                return;
+            }
+
+            // Criação do usuário
+            const novoUsuario = {
+                nome: nome.value.trim(),
+                email: email.value.trim().toLowerCase(),
+                telefone: celular.value.trim(),
+                tipo: "cliente",
+                foto: `https://ui-avatars.com/api/?name=${encodeURIComponent(nome.value.trim())}&background=178195&color=fff`
+            };
+
+            // Armazenamento dos dados
+            localStorage.setItem("usuarioLogado", JSON.stringify(novoUsuario));
+            sessionStorage.setItem("tipoUsuario", "cliente");
+
+            // Atualização da interface
+            fecharModal();
+            atualizarHeaderGlobal();
+
+            notificarGlobal(`Conta criada com sucesso! Bem-vinda(o), ${novoUsuario.nome.split(" ")[0]}!`);
+        });
+    }
         const CREDENCIAIS = {
           cliente: { email: "cliente@marealta.com", senha: "Cliente123", nome: "Marina Silva" },
           admin: { email: "admin@marealta.com", senha: "Admin123", nome: "Administrador Maré Alta" }
@@ -381,11 +458,105 @@ if (campoCelular) {
           if (window.location.pathname.includes("carrinho.html")) {
             setTimeout(() => window.location.reload(), 600);
           }
-        } else {
+                } else {
           const btn = document.getElementById("btn-login-submit");
           btn?.classList.add("tremer");
           setTimeout(() => btn?.classList.remove("tremer"), 450);
         }
       });
     }
+
+    // ==========================================
+    // PROCESSAMENTO GLOBAL DO CADASTRO
+    // ==========================================
+
+    const formCadastroGlobal = document.getElementById("form-cadastro");
+
+    if (formCadastroGlobal && !formCadastroGlobal.dataset.boundCadastro) {
+
+        formCadastroGlobal.dataset.boundCadastro = "true";
+
+        formCadastroGlobal.addEventListener("submit", function(e) {
+
+            e.preventDefault();
+
+            const nome = document.getElementById("cad-nome");
+            const email = document.getElementById("cad-email");
+            const celular = document.getElementById("cad-celular");
+            const senha = document.getElementById("cad-senha");
+            const confirmar = document.getElementById("cad-confirmar");
+            const btnCadastro = document.getElementById("btn-cadastro-submit");
+
+            const erros = [];
+
+            // Validação dos campos obrigatórios
+            if (!nome.value.trim()) erros.push(nome);
+
+            if (!email.value.trim() || !email.validity.valid) {
+                erros.push(email);
+            }
+
+            if (!senha.value) erros.push(senha);
+
+            // Conferência das senhas
+            if (!confirmar.value || senha.value !== confirmar.value) {
+                erros.push(senha, confirmar);
+            }
+
+            // Validação do celular (opcional)
+            const numeroCelular = celular.value.replace(/\D/g, "");
+
+            if (celular.value.trim() && numeroCelular.length !== 11) {
+                erros.push(celular);
+            }
+
+            // Exibição dos erros
+            if (erros.length > 0) {
+
+                btnCadastro.classList.remove("tremer");
+                void btnCadastro.offsetWidth;
+                btnCadastro.classList.add("tremer");
+
+                [...new Set(erros)].forEach(campo => {
+
+                    campo.classList.add("input-erro");
+
+                    campo.addEventListener("input", () => {
+                        campo.classList.remove("input-erro");
+                    }, { once: true });
+
+                });
+
+                setTimeout(() => {
+                    btnCadastro.classList.remove("tremer");
+                }, 450);
+
+                return;
+            }
+
+            // Criação do usuário
+            const novoUsuario = {
+                nome: nome.value.trim(),
+                email: email.value.trim().toLowerCase(),
+                telefone: celular.value.trim(),
+                tipo: "cliente",
+                foto: `https://ui-avatars.com/api/?name=${encodeURIComponent(nome.value.trim())}&background=178195&color=fff`
+            };
+
+            // Armazenamento dos dados
+            localStorage.setItem("usuarioLogado", JSON.stringify(novoUsuario));
+
+            sessionStorage.setItem("tipoUsuario", "cliente");
+
+            // Atualização da interface
+            fecharModal();
+            atualizarHeaderGlobal();
+
+            notificarGlobal(
+                `Conta criada com sucesso! Bem-vinda(o), ${novoUsuario.nome.split(" ")[0]}!`
+            );
+
+        });
+    }
+
   });
