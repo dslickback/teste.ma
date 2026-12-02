@@ -126,7 +126,17 @@ document.addEventListener("DOMContentLoaded", () => {
               <form class="form-modal" id="form-cadastro" novalidate>
                 <div class="campo-modal"><label for="cad-nome">Nome completo</label><input type="text" id="cad-nome" required></div>
                 <div class="campo-modal"><label for="cad-email">E-mail</label><input type="email" id="cad-email" required></div>
-                <div class="campo-modal"><label for="cad-celular">Celular</label><input type="tel" id="cad-celular" placeholder="(00) 00000-0000"></div>
+                <div class="campo-modal">
+    <label for="cad-celular">Celular</label>
+    <input
+        type="tel"
+        id="cad-celular"
+        placeholder="(00) 00000-0000"
+        maxlength="15"
+        inputmode="numeric"
+        autocomplete="tel"
+    >
+</div>
                 <div class="campo-modal">
                   <label for="cad-senha">Senha</label>
                   <div class="input-com-icone">
@@ -162,7 +172,25 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
       document.body.insertAdjacentHTML("beforeend", modalHTML);
     }
-  
+  // Formatação e limitação do número de celular
+const campoCelular = document.getElementById("cad-celular");
+
+if (campoCelular) {
+    campoCelular.addEventListener("input", function() {
+        const numeros = this.value.replace(/\D/g, "").slice(0, 11);
+
+        if (numeros.length <= 2) {
+            this.value = numeros ? `(${numeros}` : "";
+        } else {
+            const ddd = numeros.slice(0, 2);
+            const numero = numeros.slice(2);
+
+            this.value = numero.length <= 5
+                ? `(${ddd}) ${numero}`
+                : `(${ddd}) ${numero.slice(0, 5)}-${numero.slice(5)}`;
+        }
+    });
+}
     function atualizarHeaderGlobal() {
       const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
       const botoesEntrar = document.querySelectorAll("#btn-entrar-nav, .botao-entrar, .btn-entrar");
