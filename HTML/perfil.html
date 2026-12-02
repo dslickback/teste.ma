@@ -29,7 +29,6 @@
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
         }
 
-        /* Cabeçalho do Perfil com Foto Alterável */
         .cabecalho-perfil-card {
             display: flex;
             align-items: center;
@@ -107,7 +106,6 @@
             text-transform: uppercase;
         }
 
-        /* Abas Internas do Perfil */
         .menu-abas-perfil {
             display: flex;
             gap: 12px;
@@ -156,7 +154,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Formulário e Campos de Edição */
         .grid-formulario {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -203,7 +200,6 @@
             box-shadow: 0 0 0 3px rgba(10, 67, 108, 0.12);
         }
 
-        /* Cartões de Pedidos */
         .cartao-pedido {
             background-color: #FFFFFF;
             border-radius: 16px;
@@ -239,7 +235,6 @@
         .status-entregue { background-color: #E2F5EC; color: #1B8755; }
         .status-transito { background-color: #E2F0F9; color: #0A436C; }
 
-        /* Rodapé de Ações do Cartão */
         .acoes-perfil-footer {
             display: flex;
             justify-content: space-between;
@@ -303,7 +298,6 @@
             background-color: #b8432d;
         }
 
-        /* Toast de Feedback */
         .toast-perfil {
             position: fixed;
             top: 30px;
@@ -332,7 +326,6 @@
             opacity: 1;
         }
 
-        /* RODAPÉ PADRÃO */
         .rodape-principal {
             background-color: #000000;
             color: #ffffff;
@@ -407,7 +400,6 @@
 
     <main class="secao-perfil">
         <div class="cartao-perfil-container">
-            <!-- Cabeçalho com Foto Editável -->
             <div class="cabecalho-perfil-card">
                 <div class="avatar-container">
                     <img src="" alt="Foto de Perfil" id="perfil-foto-lg" class="avatar-grande">
@@ -426,13 +418,11 @@
                 </div>
             </div>
 
-            <!-- Abas Internas -->
             <div class="menu-abas-perfil">
                 <button type="button" class="btn-aba-perfil ativo" onclick="alternarAbaPerfil('dados', this)">Meus Dados</button>
                 <button type="button" class="btn-aba-perfil" onclick="alternarAbaPerfil('pedidos', this)">Meus Pedidos (2)</button>
             </div>
 
-            <!-- ABA 1: DADOS PESSOAIS EDITÁVEIS -->
             <div class="conteudo-aba-perfil ativo" id="aba-dados">
                 <div class="grid-formulario">
                     <div class="grupo-campo">
@@ -466,7 +456,6 @@
                 </div>
             </div>
 
-            <!-- ABA 2: HISTÓRICO DE PEDIDOS -->
             <div class="conteudo-aba-perfil" id="aba-pedidos">
                 <div class="cartao-pedido">
                     <div class="info-pedido">
@@ -558,6 +547,7 @@
         <span id="toast-perfil-msg">Dados atualizados com sucesso!</span>
     </div>
 
+    <script src="../JS/perfil-global.js"></script>
     <script>
     $(document).ready(function () {
         const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
@@ -584,7 +574,6 @@
 
         preencherDados();
 
-        // Carrega pedidos reais finalizados no carrinho
         const pedidosGerados = JSON.parse(localStorage.getItem('mare_alta_pedidos')) || {};
         const listaCodigos = Object.keys(pedidosGerados);
         if (listaCodigos.length > 0) {
@@ -658,8 +647,11 @@
                 usuarioLogado.cidade = novaCidade;
 
                 localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+                if (typeof window.sincronizarPerfilPersistente === 'function') {
+                    window.sincronizarPerfilPersistente(usuarioLogado, emailAnterior);
+                }
 
-               const db = JSON.parse(localStorage.getItem('mare_alta_db'));
+                const db = JSON.parse(localStorage.getItem('mare_alta_db'));
                 if (db && Array.isArray(db.Perfil)) {
                     const perfilDb = db.Perfil.find(
                         p => p.cod_perf === usuarioLogado.cod_perf || p.email_perf.toLowerCase() === emailAnterior.toLowerCase()
@@ -706,6 +698,9 @@
             leitor.onload = function (evento) {
                 usuarioLogado.foto = evento.target.result;
                 localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+                if (typeof window.sincronizarPerfilPersistente === 'function') {
+                    window.sincronizarPerfilPersistente(usuarioLogado, usuarioLogado.email);
+                }
                 preencherDados();
                 mostrarToastPerfil('Foto de perfil atualizada!');
             };
