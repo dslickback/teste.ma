@@ -183,8 +183,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const iconesSacola = document.querySelectorAll('.icone-carrinho, a[href*="carrinho.html"]');
 
     iconesSacola.forEach((icone) => {
-      if (!icone.querySelector("svg") && !icone.classList.contains("icone-carrinho")) return;
+      if (!icone.querySelector("svg, i") && !icone.classList.contains("icone-carrinho")) return;
       icone.style.position = "relative";
+      icone.style.display = "inline-flex";
+      icone.style.alignItems = "center";
+
       let badge = icone.querySelector(".badge-sacola-global");
       if (!badge) {
         badge = document.createElement("span");
@@ -228,6 +231,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
     const botoesEntrar = document.querySelectorAll("#btn-entrar-nav, .botao-entrar, .btn-entrar, [href='#login']");
     let btnPerfilExistente = document.getElementById("btn-perfil-nav") || document.querySelector('a[href*="perfil.html"]');
+
+    // Garante que o ícone da sacola nunca fique oculto em nenhuma página
+    document.querySelectorAll('.icone-carrinho, .header-actions a[href*="carrinho.html"], .acoes-navegacao a[href*="carrinho.html"]').forEach((sacola) => {
+      sacola.style.display = "inline-flex";
+      sacola.style.opacity = "1";
+      sacola.style.pointerEvents = "auto";
+    });
 
     if (usuarioLogado) {
       const fotoUrl =
@@ -277,6 +287,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
     atualizarLinksColecaoGlobal();
+    if (typeof window.atualizarBadgeCarrinho === "function") {
+      window.atualizarBadgeCarrinho();
+    }
   }
 
   atualizarHeaderGlobal();
