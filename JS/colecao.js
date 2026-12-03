@@ -343,25 +343,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         }).join("");
     }
 
-    function criarTamanhos(gradeEstoque) {
+    function possuiEstoqueDisponivel(gradeEstoque) {
         const grade = gradeEstoque || { PP: 2, P: 4, M: 5, G: 4, GG: 2 };
-        const tamanhos = Object.keys(grade);
-        const disponiveis = tamanhos.filter(t => Number(grade[t]) > 0);
-        const tamanhoInicial = disponiveis.includes("M") ? "M" : (disponiveis[0] || "");
-
-        const botoesHtml = tamanhos.map(tam => {
-            const qtd = Number(grade[tam]) || 0;
-            const esgotado = qtd <= 0;
-            const ativo = !esgotado && tam === tamanhoInicial;
-            return `<button type="button" class="size-btn ${ativo ? "active" : ""} ${esgotado ? "out-of-stock" : ""}" data-size="${tam}" data-stock="${qtd}" ${esgotado ? "disabled title='Tamanho esgotado'" : ""}>${tam}</button>`;
-        }).join("");
-
-        const qtdInicial = tamanhoInicial ? Number(grade[tamanhoInicial]) : 0;
-        const textoEstoque = tamanhoInicial
-            ? `${qtdInicial} ${qtdInicial === 1 ? "unidade disponível" : "unidades disponíveis"} no tam. ${tamanhoInicial}`
-            : "Produto esgotado no momento";
-
-        return { botoesHtml, textoEstoque, temEstoque: disponiveis.length > 0 };
+        return Object.values(grade).some(qtd => Number(qtd) > 0);
     }
 
     function gerarAvaliacaoProduto(codProd) {
@@ -400,7 +384,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (grid) {
             grid.innerHTML = visiveis.map((produto, idx) => {
                 const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco, produto.antigo, produto.novo);
-                const { botoesHtml, textoEstoque, temEstoque } = criarTamanhos(produto.grade_estoque);
+                const temEstoque = possuiEstoqueDisponivel(produto.grade_estoque);
                 return `
                 <article class="product-card" data-cod="${produto.cod_prod}" data-idx="${idx}">
                     <div class="image-wrapper" style="cursor:pointer;" title="Clique para ver detalhes da peça">
@@ -429,23 +413,16 @@ document.addEventListener("DOMContentLoaded", async () => {
                                 ${criarCores(produto.cores)}
                             </div>
                         </div>
-
-                        <div class="size-selector" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
-                            <span class="size-label">Tam:</span>
-                            ${botoesHtml}
-                            <button type="button" class="btn-guia-medidas" onclick="abrirGuiaMedidas(event)">Medidas</button>
-                        </div>
-                        <span class="stock-info">${textoEstoque}</span>
             
-                        <button class="btn-add-cart" ${!temEstoque ? "disabled style='opacity:0.5;cursor:not-allowed;'" : ""} onclick="adicionarAoCarrinho(this, '${produto.nome}', '${produto.preco}', '${produto.img}')">
-                            ${temEstoque ? "Adicionar ao Carrinho" : "Esgotado"}
+                        <button type="button" class="btn-add-cart btn-ver-detalhes-card" ${!temEstoque ? "disabled style='opacity:0.5;cursor:not-allowed;'" : ""}>
+                            ${temEstoque ? "Ver Detalhes" : "Esgotado"}
                         </button>
                     </div>
                 </article>
                 `;
             }).join("");
 
-            grid.querySelectorAll(".image-wrapper, .product-title").forEach(el => {
+            grid.querySelectorAll(".image-wrapper, .product-title, .btn-ver-detalhes-card:not(:disabled)").forEach(el => {
                 el.addEventListener("click", (e) => {
                     const card = e.currentTarget.closest(".product-card");
                     const prod = listaRenderizadaAtual[Number(card.dataset.idx)];
@@ -468,7 +445,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         ativarCores();
-        ativarTamanhos();
     }
 
     function exibirToastColecao(mensagem) {
@@ -546,12 +522,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (botao && typeof botao.closest === "function") {
             const card = botao.closest(".product-card");
             const sizeAtivo = card ? card.querySelector(".size-btn.active") : null;
-            if (!sizeAtivo) {
-                exibirToastColecao("Selecione um tamanho disponível.");
-                return;
+            if (sizeAtivo) {
+                tamanhoEscolhido = sizeAtivo.dataset.size || sizeAtivo.textContent.trim();
+                estoqueDisponivel = Number(sizeAtivo.dataset.stock) || 0;
             }
-            tamanhoEscolhido = sizeAtivo.dataset.size || sizeAtivo.textContent.trim();
-            estoqueDisponivel = Number(sizeAtivo.dataset.stock) || 0;
         }
 
         adicionarItemNoStorage(nome, preco, img, tamanhoEscolhido, estoqueDisponivel);
@@ -566,25 +540,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const grupo = dot.parentElement.querySelectorAll(".dot");
                 grupo.forEach(item => item.classList.remove("active"));
                 dot.classList.add("active");
-            });
-        });
-    }
-
-    function ativarTamanhos() {
-        document.querySelectorAll(".size-selector .size-btn:not(.out-of-stock)").forEach(btn => {
-            btn.addEventListener("click", event => {
-                event.stopPropagation();
-                const grupo = btn.parentElement.querySelectorAll(".size-btn");
-                grupo.forEach(item => item.classList.remove("active"));
-                btn.classList.add("active");
-
-                const card = btn.closest(".product-card");
-                const stockLabel = card ? card.querySelector(".stock-info") : null;
-                const qtd = Number(btn.dataset.stock) || 0;
-                const tam = btn.dataset.size;
-                if (stockLabel) {
-                    stockLabel.textContent = `${qtd} ${qtd === 1 ? "unidade disponível" : "unidades disponíveis"} no tam. ${tam}`;
-                }
             });
         });
     }
