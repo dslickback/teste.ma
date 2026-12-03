@@ -7,11 +7,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="../CSS/mareAlta.css">
 
     <style>
         .secao-perfil {
-            padding: 160px 20px 80px 20px;
+            padding: 150px 20px 80px 20px;
             min-height: 85vh;
             display: flex;
             justify-content: center;
@@ -23,19 +24,31 @@
             background-color: #F8F3EA;
             color: #222222;
             width: 100%;
-            max-width: 850px;
+            max-width: 960px;
             border-radius: 28px;
             padding: 40px;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
         }
 
+        .cartao-perfil-container.modo-admin {
+            border: 2px solid rgba(224, 186, 121, 0.7);
+        }
+
         .cabecalho-perfil-card {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 25px;
             border-bottom: 1px solid #E1D9CD;
-            padding-bottom: 30px;
+            padding-bottom: 28px;
             margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .perfil-identidade-esq {
+            display: flex;
+            align-items: center;
+            gap: 24px;
             flex-wrap: wrap;
         }
 
@@ -53,6 +66,10 @@
             object-fit: cover;
             border: 4px solid #178195;
             box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+        }
+
+        .modo-admin .avatar-grande {
+            border-color: #D49B38;
         }
 
         .btn-upload-foto {
@@ -95,20 +112,56 @@
         }
 
         .tag-tipo-conta {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             margin-top: 8px;
             background-color: #178195;
             color: #ffffff;
             font-size: 12px;
-            padding: 4px 14px;
+            padding: 5px 14px;
             border-radius: 50px;
             font-weight: 600;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-tipo-conta.badge-admin {
+            background: linear-gradient(135deg, #0A436C 0%, #141722 100%);
+            color: #E0BA79;
+            border: 1px solid #E0BA79;
+        }
+
+        .atalhos-admin-topo {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .btn-atalho-catalogo {
+            background: linear-gradient(135deg, #0A436C 0%, #178195 100%);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 12px 22px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px rgba(10, 67, 108, 0.25);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-atalho-catalogo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(23, 129, 149, 0.35);
         }
 
         .menu-abas-perfil {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             margin-bottom: 28px;
             border-bottom: 2px solid #E6DFD4;
             padding-bottom: 12px;
@@ -118,15 +171,18 @@
         .btn-aba-perfil {
             background: transparent;
             border: none;
-            padding: 8px 20px;
+            padding: 9px 20px;
             font-family: 'Montserrat', sans-serif;
             font-size: 14px;
             font-weight: 500;
-            color: #777777;
+            color: #666666;
             cursor: pointer;
             border-radius: 50px;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
             white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
         }
 
         .btn-aba-perfil:hover {
@@ -152,6 +208,206 @@
         @keyframes fadeInPerfil {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* KPIs & Painel Admin */
+        .admin-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .admin-kpi-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E1D9CD;
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .admin-kpi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .admin-kpi-top i {
+            font-size: 16px;
+            color: #178195;
+        }
+
+        .admin-kpi-valor {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 600;
+            color: #0A436C;
+            line-height: 1.1;
+        }
+
+        .admin-kpi-sub {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .admin-kpi-card.alerta .admin-kpi-valor,
+        .admin-kpi-card.alerta .admin-kpi-top i {
+            color: #D95B43;
+        }
+
+        .admin-box-secao {
+            background-color: #FFFFFF;
+            border: 1px solid #E1D9CD;
+            border-radius: 18px;
+            padding: 22px 24px;
+            margin-bottom: 22px;
+        }
+
+        .admin-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .admin-box-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: #111111;
+        }
+
+        .lista-alerta-estoque {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item-alerta-estoque {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background-color: #F8F3EA;
+            border: 1px solid #E6DFD4;
+            flex-wrap: wrap;
+        }
+
+        .item-alerta-estoque strong {
+            font-size: 14px;
+            color: #111111;
+            display: block;
+        }
+
+        .item-alerta-estoque span {
+            font-size: 12px;
+            color: #555555;
+        }
+
+        .badge-estoque-critico {
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-estoque-critico.zerado {
+            background-color: #FEE2E2;
+            color: #B91C1C;
+        }
+
+        .badge-estoque-critico.baixo {
+            background-color: #FEF3C7;
+            color: #B45309;
+        }
+
+        /* Formulário de Cupons Admin */
+        .form-novo-cupom {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #E6DFD4;
+        }
+
+        .form-novo-cupom .grupo-campo select,
+        .form-novo-cupom .grupo-campo input {
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1.5px solid #178195;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            background: #FFFFFF;
+            color: #222222;
+            outline: none;
+        }
+
+        .btn-criar-cupom {
+            background-color: #178195;
+            color: #ffffff;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-criar-cupom:hover {
+            background-color: #0A436C;
+        }
+
+        .lista-cupons-admin {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .card-cupom-admin {
+            background-color: #F8F3EA;
+            border: 1.5px dashed #0A436C;
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-cupom-admin strong {
+            display: block;
+            font-size: 15px;
+            color: #0A436C;
+            letter-spacing: 0.5px;
+        }
+
+        .card-cupom-admin p {
+            font-size: 12px;
+            color: #555555;
+            margin-top: 2px;
+        }
+
+        .btn-excluir-cupom {
+            background: transparent;
+            border: none;
+            color: #D95B43;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 6px;
         }
 
         .grid-formulario {
@@ -234,6 +490,19 @@
 
         .status-entregue { background-color: #E2F5EC; color: #1B8755; }
         .status-transito { background-color: #E2F0F9; color: #0A436C; }
+
+        .select-status-admin {
+            padding: 8px 14px;
+            border-radius: 50px;
+            border: 1.5px solid #0A436C;
+            background-color: #F8F3EA;
+            color: #0A436C;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
 
         .acoes-perfil-footer {
             display: flex;
@@ -339,17 +608,6 @@
 
         .brand-rodape { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
 
-        .emblema-ma {
-            width: 60px; height: 60px;
-            border: 1.5px solid #E0BA79;
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            color: #E0BA79;
-            font-family: 'Playfair Display', serif;
-            font-size: 20px;
-            font-style: italic;
-        }
-
         .texto-brand-rodape { font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 1.5px; }
         .descricao-rodape { font-size: 13px; line-height: 1.6; color: rgba(255, 255, 255, 0.8); font-weight: 300; }
 
@@ -370,8 +628,9 @@
             .grid-rodape { flex-direction: column; gap: 30px; }
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 680px) {
             .cartao-perfil-container { padding: 25px 20px; }
+            .atalhos-admin-topo { align-items: flex-start; width: 100%; }
             .acoes-perfil-footer { flex-direction: column; align-items: stretch; text-align: center; }
             .grupo-botoes-direita { justify-content: center; }
         }
@@ -394,36 +653,120 @@
                 <a href="perfil.html" class="btn-perfil-header" id="btn-perfil-nav">
                     <img src="https://ui-avatars.com/api/?name=Usuario&background=178195&color=fff" alt="Perfil" class="avatar-mini" id="avatar-img-nav">
                 </a>
+                <a href="carrinho.html" class="icone-carrinho" aria-label="Carrinho de compras">
+                    <i class="fas fa-shopping-bag"></i>
+                </a>
             </div>
         </nav>
     </header>
 
     <main class="secao-perfil">
-        <div class="cartao-perfil-container">
+        <div class="cartao-perfil-container" id="cartao-perfil-root">
             <div class="cabecalho-perfil-card">
-                <div class="avatar-container">
-                    <img src="" alt="Foto de Perfil" id="perfil-foto-lg" class="avatar-grande">
-                    <label for="input-foto-oculto" class="btn-upload-foto" title="Alterar foto de perfil">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                            <circle cx="12" cy="13" r="4"></circle>
-                        </svg>
-                    </label>
-                    <input type="file" id="input-foto-oculto" accept="image/*">
+                <div class="perfil-identidade-esq">
+                    <div class="avatar-container">
+                        <img src="" alt="Foto de Perfil" id="perfil-foto-lg" class="avatar-grande">
+                        <label for="input-foto-oculto" class="btn-upload-foto" title="Alterar foto de perfil">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                <circle cx="12" cy="13" r="4"></circle>
+                            </svg>
+                        </label>
+                        <input type="file" id="input-foto-oculto" accept="image/*">
+                    </div>
+                    <div class="info-usuario-head">
+                        <h1 id="perfil-nome">Carregando...</h1>
+                        <p id="perfil-email">...</p>
+                        <span id="perfil-tipo" class="tag-tipo-conta">Cliente</span>
+                    </div>
                 </div>
-                <div class="info-usuario-head">
-                    <h1 id="perfil-nome">Carregando...</h1>
-                    <p id="perfil-email">...</p>
-                    <span id="perfil-tipo" class="tag-tipo-conta">Cliente</span>
+
+                <!-- Atalhos visíveis apenas para Administrador -->
+                <div class="atalhos-admin-topo" id="atalhos-admin-topo" style="display: none;">
+                    <a href="colecaoADM.html" class="btn-atalho-catalogo">
+                        <i class="fas fa-boxes-stacked"></i> Gerenciar Catálogo & Estoque
+                    </a>
                 </div>
             </div>
 
-            <div class="menu-abas-perfil">
-                <button type="button" class="btn-aba-perfil ativo" onclick="alternarAbaPerfil('dados', this)">Meus Dados</button>
-                <button type="button" class="btn-aba-perfil" onclick="alternarAbaPerfil('pedidos', this)">Meus Pedidos (2)</button>
+            <div class="menu-abas-perfil" id="menu-abas-perfil">
+                <button type="button" class="btn-aba-perfil admin-only" data-aba="painel-admin" style="display: none;" onclick="alternarAbaPerfil('painel-admin', this)">
+                    <i class="fas fa-chart-line"></i> Visão Geral da Loja
+                </button>
+                <button type="button" class="btn-aba-perfil" data-aba="dados" onclick="alternarAbaPerfil('dados', this)">
+                    <i class="fas fa-user"></i> Meus Dados
+                </button>
+                <button type="button" class="btn-aba-perfil" data-aba="pedidos" id="tab-btn-pedidos" onclick="alternarAbaPerfil('pedidos', this)">
+                    <i class="fas fa-box"></i> Meus Pedidos (2)
+                </button>
+                <button type="button" class="btn-aba-perfil admin-only" data-aba="cupons-admin" style="display: none;" onclick="alternarAbaPerfil('cupons-admin', this)">
+                    <i class="fas fa-ticket-alt"></i> Cupons da Loja
+                </button>
             </div>
 
-            <div class="conteudo-aba-perfil ativo" id="aba-dados">
+            <!-- ABA EXCLUSIVA ADMIN: PAINEL EXECUTIVO -->
+            <div class="conteudo-aba-perfil" id="aba-painel-admin">
+                <div class="admin-kpi-grid">
+                    <div class="admin-kpi-card">
+                        <div class="admin-kpi-top">
+                            <span>Produtos Ativos</span>
+                            <i class="fas fa-shirt"></i>
+                        </div>
+                        <div class="admin-kpi-valor" id="kpi-total-produtos">0</div>
+                        <span class="admin-kpi-sub">Itens cadastrados no catálogo</span>
+                    </div>
+
+                    <div class="admin-kpi-card">
+                        <div class="admin-kpi-top">
+                            <span>Peças em Estoque</span>
+                            <i class="fas fa-warehouse"></i>
+                        </div>
+                        <div class="admin-kpi-valor" id="kpi-total-unidades">0</div>
+                        <span class="admin-kpi-sub">Soma de todos os tamanhos</span>
+                    </div>
+
+                    <div class="admin-kpi-card alerta">
+                        <div class="admin-kpi-top">
+                            <span>Alertas de Estoque</span>
+                            <i class="fas fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="admin-kpi-valor" id="kpi-alertas-estoque">0</div>
+                        <span class="admin-kpi-sub">Tamanhos esgotados ou &le; 3 un.</span>
+                    </div>
+
+                    <div class="admin-kpi-card">
+                        <div class="admin-kpi-top">
+                            <span>Pedidos no Sistema</span>
+                            <i class="fas fa-bag-shopping"></i>
+                        </div>
+                        <div class="admin-kpi-valor" id="kpi-total-pedidos">0</div>
+                        <span class="admin-kpi-sub">Acompanhamento de entregas</span>
+                    </div>
+                </div>
+
+                <div class="admin-box-secao">
+                    <div class="admin-box-header">
+                        <h3>Radar de Estoque Crítico</h3>
+                        <a href="colecaoADM.html" style="font-size: 13px; color: #0A436C; font-weight: 600; text-decoration: none;">
+                            Repor estoque no catálogo →
+                        </a>
+                    </div>
+                    <div class="lista-alerta-estoque" id="lista-alerta-estoque">
+                        <p style="font-size: 13px; color: #666;">Carregando estoque...</p>
+                    </div>
+                </div>
+
+                <div class="acoes-perfil-footer">
+                    <a href="../index.html" class="btn-voltar-home">← Voltar para a Loja</a>
+                    <div class="grupo-botoes-direita">
+                        <a href="colecaoADM.html" class="btn-editar-dados" style="text-decoration: none;">Abrir Painel de Produtos</a>
+                        <button type="button" class="btn-logout btn-logout-global">Sair da Conta</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA: MEUS DADOS -->
+            <div class="conteudo-aba-perfil" id="aba-dados">
                 <div class="grid-formulario">
                     <div class="grupo-campo">
                         <label for="input-nome">Nome Completo</label>
@@ -451,12 +794,15 @@
                     <a href="../index.html" class="btn-voltar-home">← Voltar para a Loja</a>
                     <div class="grupo-botoes-direita">
                         <button type="button" class="btn-editar-dados" id="btn-toggle-editar">Editar Dados</button>
-                        <button type="button" class="btn-logout" id="btn-sair-conta">Sair da Conta</button>
+                        <button type="button" class="btn-logout btn-logout-global" id="btn-sair-conta">Sair da Conta</button>
                     </div>
                 </div>
             </div>
 
+            <!-- ABA: PEDIDOS (Cliente vê os seus; Admin pode atualizar status) -->
             <div class="conteudo-aba-perfil" id="aba-pedidos">
+                <div id="lista-pedidos-dinamicos"></div>
+
                 <div class="cartao-pedido">
                     <div class="info-pedido">
                         <h4>Pedido #MA-2026-089</h4>
@@ -481,7 +827,50 @@
 
                 <div class="acoes-perfil-footer">
                     <a href="../index.html" class="btn-voltar-home">← Voltar para a Loja</a>
-                    <button type="button" class="btn-logout" id="btn-sair-conta-pedidos">Sair da Conta</button>
+                    <button type="button" class="btn-logout btn-logout-global" id="btn-sair-conta-pedidos">Sair da Conta</button>
+                </div>
+            </div>
+
+            <!-- ABA EXCLUSIVA ADMIN: GERENCIADOR DE CUPONS -->
+            <div class="conteudo-aba-perfil" id="aba-cupons-admin">
+                <div class="admin-box-secao">
+                    <div class="admin-box-header">
+                        <h3>Criar Novo Cupom Promocional</h3>
+                        <span style="font-size: 12px; color: #64748b;">Fica disponível na hora no carrinho dos clientes</span>
+                    </div>
+
+                    <form class="form-novo-cupom" id="form-novo-cupom">
+                        <div class="grupo-campo">
+                            <label for="cupom-codigo-novo">Código</label>
+                            <input type="text" id="cupom-codigo-novo" placeholder="Ex: PRAIA20" required style="text-transform: uppercase;">
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="cupom-tipo-novo">Tipo de Desconto</label>
+                            <select id="cupom-tipo-novo">
+                                <option value="percentual">Porcentagem (%)</option>
+                                <option value="fixo">Valor Fixo (R$)</option>
+                                <option value="frete">Frete Grátis</option>
+                            </select>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="cupom-valor-novo">Valor (% ou R$)</label>
+                            <input type="number" id="cupom-valor-novo" placeholder="20" min="0" step="1" value="20">
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="cupom-minimo-novo">Pedido Mínimo (R$)</label>
+                            <input type="number" id="cupom-minimo-novo" placeholder="0" min="0" step="10" value="0">
+                        </div>
+                        <button type="submit" class="btn-criar-cupom">
+                            <i class="fas fa-plus"></i> Adicionar Cupom
+                        </button>
+                    </form>
+
+                    <div class="lista-cupons-admin" id="lista-cupons-admin"></div>
+                </div>
+
+                <div class="acoes-perfil-footer">
+                    <a href="../index.html" class="btn-voltar-home">← Voltar para a Loja</a>
+                    <button type="button" class="btn-logout btn-logout-global">Sair da Conta</button>
                 </div>
             </div>
         </div>
@@ -549,7 +938,7 @@
 
     <script src="../JS/perfil-global.js"></script>
     <script>
-    $(document).ready(function () {
+    $(document).ready(async function () {
         const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
 
         if (!usuarioLogado) {
@@ -557,10 +946,35 @@
             return;
         }
 
+        const isAdmin = usuarioLogado.tipo === 'admin';
+
+        // Carrega banco se ainda não existir
+        let dadosBanco = JSON.parse(localStorage.getItem('mare_alta_db'));
+        if (!dadosBanco || !Array.isArray(dadosBanco.Produto)) {
+            try {
+                const resp = await fetch('../JSON/produtos.json');
+                const json = await resp.json();
+                dadosBanco = json.Mare_Alta;
+                localStorage.setItem('mare_alta_db', JSON.stringify(dadosBanco));
+            } catch (e) {
+                dadosBanco = { Produto: [], Estoque: [] };
+            }
+        }
+
         function preencherDados() {
             $('#perfil-nome').text(usuarioLogado.nome);
             $('#perfil-email').text(usuarioLogado.email);
-            $('#perfil-tipo').text(usuarioLogado.tipo === 'admin' ? 'Administrador' : 'Cliente VIP');
+
+            if (isAdmin) {
+                $('#cartao-perfil-root').addClass('modo-admin');
+                $('#perfil-tipo')
+                    .addClass('badge-admin')
+                    .html('<i class="fas fa-shield-halved"></i> Administrador • Acesso Total');
+                $('#atalhos-admin-topo').show();
+                $('.admin-only').show();
+            } else {
+                $('#perfil-tipo').text('Cliente VIP');
+            }
 
             $('#input-nome').val(usuarioLogado.nome || '');
             $('#input-email').val(usuarioLogado.email || '');
@@ -574,29 +988,216 @@
 
         preencherDados();
 
-        const pedidosGerados = JSON.parse(localStorage.getItem('mare_alta_pedidos')) || {};
-        const listaCodigos = Object.keys(pedidosGerados);
-        if (listaCodigos.length > 0) {
+        // Define aba inicial conforme tipo de usuário
+        if (isAdmin) {
+            const btnPainel = $('.btn-aba-perfil[data-aba="painel-admin"]')[0];
+            alternarAbaPerfil('painel-admin', btnPainel);
+        } else {
+            const btnDados = $('.btn-aba-perfil[data-aba="dados"]')[0];
+            alternarAbaPerfil('dados', btnDados);
+        }
+
+        // Renderiza pedidos (com seletor de status se for Admin)
+        function renderizarPedidosPerfil() {
+            const pedidosGerados = JSON.parse(localStorage.getItem('mare_alta_pedidos')) || {};
+            const listaCodigos = Object.keys(pedidosGerados);
             const totalPedidos = 2 + listaCodigos.length;
-            $('.btn-aba-perfil').eq(1).text(`Meus Pedidos (${totalPedidos})`);
+            const rotuloAba = isAdmin ? `Gerenciar Pedidos (${totalPedidos})` : `Meus Pedidos (${totalPedidos})`;
+            $('#tab-btn-pedidos').html(`<i class="fas fa-box"></i> ${rotuloAba}`);
+
+            const $containerDinamico = $('#lista-pedidos-dinamicos');
+            $containerDinamico.empty();
+
             listaCodigos.reverse().forEach(cod => {
                 const ped = pedidosGerados[cod];
-                $('#aba-pedidos').prepend(`
+                const classeBadge = ped.status === 'Entregue' ? 'status-entregue' : 'status-transito';
+
+                const controleStatusHtml = isAdmin
+                    ? `
+                        <select class="select-status-admin" data-codigo="${ped.codigo}">
+                            <option value="Pagamento confirmado" ${ped.status === 'Pagamento confirmado' ? 'selected' : ''}>Pagamento confirmado</option>
+                            <option value="Em separação" ${ped.status === 'Em separação' ? 'selected' : ''}>Em separação</option>
+                            <option value="Em trânsito" ${ped.status === 'Em trânsito' ? 'selected' : ''}>Em trânsito</option>
+                            <option value="Entregue" ${ped.status === 'Entregue' ? 'selected' : ''}>Entregue</option>
+                        </select>
+                      `
+                    : `<span class="status-badge ${classeBadge}">${ped.status}</span>`;
+
+                $containerDinamico.append(`
                     <div class="cartao-pedido">
                         <div class="info-pedido">
                             <h4>Pedido #${ped.codigo}</h4>
                             <p>Previsão: ${ped.previsao} • <strong>${ped.transportadora}</strong></p>
                             <p style="margin-top: 4px; font-size: 12px; color: #888;">${ped.produto}</p>
                         </div>
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <span class="status-badge status-transito">${ped.status}</span>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            ${controleStatusHtml}
                             <a href="rastreio.html" style="font-size:12px;color:#0A436C;font-weight:600;">Rastrear</a>
                         </div>
                     </div>
                 `);
             });
+
+            if (isAdmin) {
+                $('.select-status-admin').off('change').on('change', function () {
+                    const codigo = $(this).data('codigo');
+                    const novoStatus = $(this).val();
+                    const pedidos = JSON.parse(localStorage.getItem('mare_alta_pedidos')) || {};
+                    if (pedidos[codigo]) {
+                        pedidos[codigo].status = novoStatus;
+                        const mapaPassos = {
+                            'Pagamento confirmado': 1,
+                            'Em separação': 2,
+                            'Em trânsito': 3,
+                            'Entregue': 4
+                        };
+                        pedidos[codigo].passoAtual = mapaPassos[novoStatus] || 2;
+                        const agora = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+                        pedidos[codigo].historico = pedidos[codigo].historico || [];
+                        pedidos[codigo].historico.unshift({
+                            status: novoStatus,
+                            data: `${agora} - Atualizado pelo Admin`,
+                            local: 'Painel Administrativo Maré Alta'
+                        });
+                        localStorage.setItem('mare_alta_pedidos', JSON.stringify(pedidos));
+                        mostrarToastPerfil(`Status do pedido #${codigo} alterado para "${novoStatus}"!`);
+                    }
+                });
+            }
         }
 
+        renderizarPedidosPerfil();
+
+        // ==========================================
+        // PAINEL EXECUTIVO & CUPONS (ADMIN)
+        // ==========================================
+        if (isAdmin) {
+            function carregarDashboardAdmin() {
+                const produtos = Array.isArray(dadosBanco.Produto) ? dadosBanco.Produto : [];
+                const estoques = Array.isArray(dadosBanco.Estoque) ? dadosBanco.Estoque : [];
+                const pedidos = JSON.parse(localStorage.getItem('mare_alta_pedidos')) || {};
+
+                let totalUnidades = 0;
+                const alertas = [];
+
+                produtos.forEach(prod => {
+                    const reg = estoques.find(e => Number(e.cod_prod) === Number(prod.cod_prod));
+                    if (reg && reg.grade_estoque && typeof reg.grade_estoque === 'object') {
+                        Object.entries(reg.grade_estoque).forEach(([tam, qtd]) => {
+                            const n = Number(qtd) || 0;
+                            totalUnidades += n;
+                            if (n <= 3) {
+                                alertas.push({ nome: prod.nome_prod, tamanho: tam, qtd: n });
+                            }
+                        });
+                    } else if (reg) {
+                        const n = Number(reg.quantidade_esto) || 0;
+                        totalUnidades += n;
+                        if (n <= 3) {
+                            alertas.push({ nome: prod.nome_prod, tamanho: 'Único', qtd: n });
+                        }
+                    }
+                });
+
+                $('#kpi-total-produtos').text(produtos.length);
+                $('#kpi-total-unidades').text(totalUnidades);
+                $('#kpi-alertas-estoque').text(alertas.length);
+                $('#kpi-total-pedidos').text(2 + Object.keys(pedidos).length);
+
+                const $listaAlertas = $('#lista-alerta-estoque');
+                if (alertas.length === 0) {
+                    $listaAlertas.html('<p style="font-size: 13px; color: #15803d; font-weight: 600;">Tudo certo! Nenhum produto com estoque crítico no momento.</p>');
+                } else {
+                    $listaAlertas.html(alertas.slice(0, 8).map(a => `
+                        <div class="item-alerta-estoque">
+                            <div>
+                                <strong>${a.nome}</strong>
+                                <span>Tamanho: ${a.tamanho}</span>
+                            </div>
+                            <span class="badge-estoque-critico ${a.qtd === 0 ? 'zerado' : 'baixo'}">
+                                ${a.qtd === 0 ? 'Esgotado (0 un.)' : `Estoque baixo (${a.qtd} un.)`}
+                            </span>
+                        </div>
+                    `).join(''));
+                }
+            }
+
+            const cuponsPadrao = [
+                { codigo: 'MARE10', tipo: 'percentual', valor: 10, minimo: 0, descricao: '10% OFF em toda a loja', fixoSistema: true },
+                { codigo: 'VERAO15', tipo: 'percentual', valor: 15, minimo: 250, descricao: '15% OFF em compras acima de R$ 250,00', fixoSistema: true },
+                { codigo: 'VERAO40', tipo: 'fixo', valor: 40, minimo: 320, descricao: 'R$ 40,00 OFF em compras acima de R$ 320,00', fixoSistema: true },
+                { codigo: 'FRETEZERO', tipo: 'frete', valor: 0, minimo: 0, descricao: 'Frete Grátis no envio padrão', fixoSistema: true }
+            ];
+
+            function renderizarCuponsAdmin() {
+                const extras = JSON.parse(localStorage.getItem('mare_alta_meus_cupons')) || [];
+                const todos = [...cuponsPadrao, ...extras];
+                const $lista = $('#lista-cupons-admin');
+
+                $lista.html(todos.map((c, idx) => `
+                    <div class="card-cupom-admin">
+                        <div>
+                            <strong>${c.codigo}</strong>
+                            <p>${c.descricao}</p>
+                        </div>
+                        ${c.fixoSistema
+                            ? '<span style="font-size:11px;color:#64748b;font-weight:600;">Padrão</span>'
+                            : `<button type="button" class="btn-excluir-cupom" data-extra-index="${idx - cuponsPadrao.length}" title="Excluir cupom"><i class="fas fa-trash-alt"></i></button>`
+                        }
+                    </div>
+                `).join(''));
+
+                $('.btn-excluir-cupom').off('click').on('click', function () {
+                    const extraIdx = Number($(this).data('extra-index'));
+                    const listaExtras = JSON.parse(localStorage.getItem('mare_alta_meus_cupons')) || [];
+                    listaExtras.splice(extraIdx, 1);
+                    localStorage.setItem('mare_alta_meus_cupons', JSON.stringify(listaExtras));
+                    renderizarCuponsAdmin();
+                    mostrarToastPerfil('Cupom removido da loja.');
+                });
+            }
+
+            $('#form-novo-cupom').on('submit', function (e) {
+                e.preventDefault();
+                const codigo = ($('#cupom-codigo-novo').val() || '').trim().toUpperCase();
+                const tipo = $('#cupom-tipo-novo').val();
+                const valor = Number($('#cupom-valor-novo').val()) || 0;
+                const minimo = Number($('#cupom-minimo-novo').val()) || 0;
+
+                if (!codigo) return;
+
+                let descricao = '';
+                if (tipo === 'percentual') {
+                    descricao = `${valor}% OFF${minimo > 0 ? ` acima de R$ ${minimo.toFixed(2).replace('.', ',')}` : ' em toda a loja'}`;
+                } else if (tipo === 'fixo') {
+                    descricao = `R$ ${valor.toFixed(2).replace('.', ',')} OFF${minimo > 0 ? ` acima de R$ ${minimo.toFixed(2).replace('.', ',')}` : ''}`;
+                } else {
+                    descricao = `Frete Grátis${minimo > 0 ? ` acima de R$ ${minimo.toFixed(2).replace('.', ',')}` : ' no envio padrão'}`;
+                }
+
+                const extras = JSON.parse(localStorage.getItem('mare_alta_meus_cupons')) || [];
+                const existenteIdx = extras.findIndex(c => c.codigo === codigo);
+                const novoCupom = { codigo, tipo, valor, minimo, descricao };
+
+                if (existenteIdx !== -1) {
+                    extras[existenteIdx] = novoCupom;
+                } else {
+                    extras.push(novoCupom);
+                }
+
+                localStorage.setItem('mare_alta_meus_cupons', JSON.stringify(extras));
+                $('#cupom-codigo-novo').val('');
+                renderizarCuponsAdmin();
+                mostrarToastPerfil(`Cupom "${codigo}" publicado no carrinho!`);
+            });
+
+            carregarDashboardAdmin();
+            renderizarCuponsAdmin();
+        }
+
+        // ==========================================
+        // EDIÇÃO DE DADOS PESSOAIS E FOTO
+        // ==========================================
         $('#input-cep').on('input', function () {
             let cep = $(this).val().replace(/\D/g, '');
             if (cep.length > 5) {
@@ -706,9 +1307,9 @@
             };
             leitor.readAsDataURL(arquivo);
         });
-
-        $('#btn-sair-conta, #btn-sair-conta-pedidos').on('click', function () {
-            localStorage.removeItem('usuarioLogado');
+a
+        $('.btn-logout-global').on('click', function () {
+            localStorage.removeItem('usuarioLogado');azz
             sessionStorage.removeItem('tipoUsuario');
             window.location.href = '../index.html';
         });
@@ -724,7 +1325,7 @@
     function alternarAbaPerfil(nomeAba, botao) {
         $('.btn-aba-perfil').removeClass('ativo');
         $('.conteudo-aba-perfil').removeClass('ativo');
-        $(botao).addClass('ativo');
+        if (botao) $(botao).addClass('ativo');
         $(`#aba-${nomeAba}`).addClass('ativo');
     }
 
