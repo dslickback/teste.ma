@@ -41,30 +41,102 @@
         <span class="checkmark"></span>
       </label>
       <h2>MEU CARRINHO</h2>
+      <span class="cart-count-pill" id="cart-count-pill">0 itens</span>
+    </div>
+
+    <!-- Barra de Progresso para Frete Grátis -->
+    <div class="free-shipping-banner" id="free-shipping-banner">
+      <div class="free-shipping-top">
+        <span id="free-shipping-text">Adicione <strong>R$ 299,00</strong> para ganhar <strong>Frete Grátis</strong>!</span>
+        <span class="free-shipping-percent" id="free-shipping-percent">0%</span>
+      </div>
+      <div class="free-shipping-track">
+        <div class="free-shipping-fill" id="free-shipping-fill" style="width: 0%;"></div>
+      </div>
     </div>
 
     <div class="filter-bar">
-      <button type="button" class="btn-filter active">Todos os itens</button>
+      <button type="button" class="btn-filter active" data-filter="todos">Todos os itens</button>
+      <button type="button" class="btn-filter" data-filter="selecionados">Selecionados</button>
+      <button type="button" class="btn-remove-selected" id="btn-remove-selected" style="display: none;">
+        <i class="fas fa-trash-alt"></i> Remover selecionados
+      </button>
     </div>
 
-   <div class="cart-items-list" id="cart-items-list"></div>
+    <div class="cart-items-list" id="cart-items-list"></div>
 
     <div class="summary-card">
       <h3 class="summary-title">Resumo do Pedido</h3>
       <div class="summary-content">
-        <div class="selected-thumbs" id="selected-thumbs"></div>
+        <div class="summary-left-col">
+          <div class="selected-thumbs" id="selected-thumbs"></div>
+
+          <!-- Área de Cupons -->
+          <div class="cupom-box">
+            <div class="cupom-header-row">
+              <label for="input-cupom"><i class="fas fa-ticket-alt"></i> Cupom de Desconto</label>
+              <button type="button" class="btn-toggle-meus-cupons" id="btn-toggle-meus-cupons">
+                Ver meus cupons <i class="fas fa-chevron-down"></i>
+              </button>
+            </div>
+
+            <div class="cupom-input-group">
+              <input type="text" id="input-cupom" placeholder="Digite seu cupom (ex: MARE10)" autocomplete="off">
+              <button type="button" id="btn-aplicar-cupom">Aplicar</button>
+            </div>
+
+            <div class="cupom-ativo-tag" id="cupom-ativo-tag" style="display: none;">
+              <span id="cupom-ativo-texto"></span>
+              <button type="button" id="btn-remover-cupom" title="Remover cupom">×</button>
+            </div>
+
+            <p class="cupom-feedback" id="cupom-feedback"></p>
+
+            <!-- Lista de cupons que o usuário possui -->
+            <div class="meus-cupons-lista" id="meus-cupons-lista" style="display: none;"></div>
+          </div>
+        </div>
 
         <div class="price-box">
           <div class="frete-box">
-  <label for="cep-carrinho">Entrega (CEP do Perfil ou outro):</label>
-  <div class="frete-input-group">
-    <input type="text" id="cep-carrinho" placeholder="00000-000" maxlength="9">
-    <button type="button" id="btn-calcular-frete">Calcular</button>
-  </div>
-  <p class="frete-resultado" id="frete-resultado">Informe um CEP para calcular o frete</p>
-</div>
-          <span class="price-label">Subtotal (itens selecionados)</span>
+            <label for="cep-carrinho">Entrega (CEP do Perfil ou outro):</label>
+            <div class="frete-input-group">
+              <input type="text" id="cep-carrinho" placeholder="00000-000" maxlength="9">
+              <button type="button" id="btn-calcular-frete">Calcular</button>
+            </div>
+            <p class="frete-resultado" id="frete-resultado">Informe um CEP para calcular o frete</p>
+
+            <div class="frete-opcoes" id="frete-opcoes" style="display: none;">
+              <label class="frete-opcao-item">
+                <input type="radio" name="tipo-frete" value="padrao" checked>
+                <span id="label-frete-padrao">Padrão — R$ 0,00</span>
+              </label>
+              <label class="frete-opcao-item">
+                <input type="radio" name="tipo-frete" value="expresso">
+                <span id="label-frete-expresso">Expresso (SEDEX) — R$ 29,90</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Detalhamento de Valores -->
+          <div class="resumo-linhas">
+            <div class="resumo-linha">
+              <span>Subtotal (<span id="qtd-itens-selecionados">0</span> itens)</span>
+              <span id="subtotal-price">R$ 0,00</span>
+            </div>
+            <div class="resumo-linha desconto-linha" id="linha-desconto-cupom" style="display: none;">
+              <span id="label-desconto-cupom">Desconto do cupom</span>
+              <span id="valor-desconto-cupom">- R$ 0,00</span>
+            </div>
+            <div class="resumo-linha">
+              <span>Frete</span>
+              <span id="valor-frete-resumo">A calcular</span>
+            </div>
+          </div>
+
+          <span class="price-label">Total do Pedido</span>
           <div class="price-tag" id="total-price">R$ 0,00</div>
+          <p class="pix-parcelas-hint" id="pix-parcelas-hint">ou em até 10x sem juros no cartão</p>
 
           <div class="payment-methods">
             <span class="payment-title">Formas de pagamento aceitas</span>
@@ -85,6 +157,7 @@
           <button type="button" id="btn-finalizar-compra" class="btn-finalizar-compra">
             Finalizar Pedido
           </button>
+          <a href="colecao.html" class="link-continuar-comprando">← Continuar comprando</a>
         </div>
       </div>
     </div>
@@ -143,7 +216,7 @@
   </footer>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="../JS/carrinho.js"></script>
-<script src="../JS/perfil-global.js"></script>
+  <script src="../JS/carrinho.js"></script>
+  <script src="../JS/perfil-global.js"></script>
 </body>
 </html>
