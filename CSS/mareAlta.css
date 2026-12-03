@@ -91,7 +91,6 @@ body {
   align-items: center;
   gap: 15px;
 }
-
 .botao-entrar {
   color: #ffffff;
   text-decoration: none;
@@ -100,31 +99,38 @@ body {
   border-radius: 50px;
   font-size: 15px;
   transition: all 0.4s ease;
-  transform: translateX(35px);
 }
 
 #cabecalho-principal.com-scroll .botao-entrar {
   background-color: #178195;
   color: #ffffff;
   border-color: #178195;
-  transform: translateX(0);
 }
 
 .icone-carrinho {
-  color: #111111;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
-  transform: translateX(20px);
-  transition: all 0.4s ease;
-  pointer-events: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition: color 0.4s ease, transform 0.3s ease;
+}
+
+.icone-carrinho:hover {
+  transform: scale(1.08);
 }
 
 #cabecalho-principal.com-scroll .icone-carrinho {
-  opacity: 1;
-  transform: translateX(0);
-  pointer-events: auto;
+  color: #111111;
+}
+
+.btn-perfil-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 0.3s ease;
 }
 
 .btn-menu-mobile {
@@ -1415,7 +1421,6 @@ body {
   justify-content: center;
   text-decoration: none;
   transition: transform 0.3s ease;
-  transform: translateX(35px);
 }
 
 #cabecalho-principal.com-scroll .btn-perfil-header {
