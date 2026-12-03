@@ -32,31 +32,85 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cartListContainer = document.getElementById("cart-items-list");
   const selectAllCheckbox = document.getElementById("select-all");
   const totalPriceElement = document.getElementById("total-price");
+  const subtotalPriceElement = document.getElementById("subtotal-price");
+  const qtdItensSelecionadosEl = document.getElementById("qtd-itens-selecionados");
+  const cartCountPill = document.getElementById("cart-count-pill");
   const selectedThumbsContainer = document.getElementById("selected-thumbs");
+  const btnRemoveSelected = document.getElementById("btn-remove-selected");
 
   let carrinho = JSON.parse(localStorage.getItem("mare_alta_carrinho")) || [];
-  let valorFreteAtual = 0;
+  let filtroVisualizacao = "todos";
+  let valorFretePadrao = 0;
+  let valorFreteExpresso = 29.90;
+  let tipoFreteSelecionado = "padrao";
+  let cepCalculadoValido = false;
+  let ultimoItemRemovido = null;
+
+  // Catálogo de cupons do usuário (padrão + extras salvos no perfil/localStorage)
+  const cuponsBase = [
+    { codigo: "MARE10", tipo: "percentual", valor: 10, minimo: 0, descricao: "10% OFF em toda a loja" },
+    { codigo: "VERAO15", tipo: "percentual", valor: 15, minimo: 250, descricao: "15% OFF em compras acima de R$ 250,00" },
+    { codigo: "VERAO40", tipo: "fixo", valor: 40, minimo: 320, descricao: "R$ 40,00 OFF em compras acima de R$ 320,00" },
+    { codigo: "FRETEZERO", tipo: "frete", valor: 0, minimo: 0, descricao: "Frete Grátis no envio padrão" }
+  ];
+
+  function obterCuponsDoUsuario() {
+    const extras = JSON.parse(localStorage.getItem("mare_alta_meus_cupons")) || [];
+    const mapa = new Map();
+    [...cuponsBase, ...extras].forEach(c => {
+      if (c && c.codigo) mapa.set(String(c.codigo).toUpperCase(), c);
+    });
+    return Array.from(mapa.values());
+  }
+
+  let cupomAtivo = null;
+  const codigoCupomSalvo = localStorage.getItem("mare_alta_cupom_ativo");
+  if (codigoCupomSalvo) {
+    cupomAtivo = obterCuponsDoUsuario().find(c => c.codigo === codigoCupomSalvo) || null;
+  }
 
   const placeholderImage =
     'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100%" height="100%" fill="%23e8e8e8"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%23888888" font-size="11" font-family="sans-serif">Sem Imagem</text></svg>';
 
-  function notificarCarrinho(mensagem) {
+  function formatarMoeda(valor) {
+    return `R$ ${Number(valor || 0).toFixed(2).replace(".", ",")}`;
+  }
+
+  function notificarCarrinho(mensagem, permitirDesfazer = false) {
     let toast = document.getElementById("toast-carrinho");
     if (!toast) {
       toast = document.createElement("div");
       toast.id = "toast-carrinho";
       toast.className = "toast-carrinho";
-      toast.style.cssText = "position:fixed;top:30px;right:30px;background:#0A436C;color:#fff;padding:15px 24px;border-radius:50px;z-index:100001;box-shadow:0 10px 25px rgba(0,0,0,0.3);font-family:'Montserrat',sans-serif;font-size:14px;";
       document.body.appendChild(toast);
     }
-    toast.textContent = mensagem;
-    toast.style.display = "block";
+
+    toast.innerHTML = `<span>${mensagem}</span>` +
+      (permitirDesfazer ? `<button type="button" class="btn-desfazer-toast" id="btn-desfazer-remocao">Desfazer</button>` : "");
+
+    toast.style.display = "flex";
     toast.classList.add("ativo");
+
+    if (permitirDesfazer) {
+      document.getElementById("btn-desfazer-remocao")?.addEventListener("click", () => {
+        if (ultimoItemRemovido) {
+          carrinho.splice(ultimoItemRemovido.index, 0, ultimoItemRemovido.item);
+          ultimoItemRemovido = null;
+          salvarCarrinho();
+          recalcularFreteSePreenchido();
+          renderizarCarrinho();
+          toast.classList.remove("ativo");
+          toast.style.display = "none";
+        }
+      });
+    }
+
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => {
       toast.classList.remove("ativo");
       toast.style.display = "none";
-    }, 3200);
+      ultimoItemRemovido = null;
+    }, permitirDesfazer ? 5000 : 3200);
   }
 
   function salvarCarrinho() {
@@ -121,8 +175,143 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   sincronizarEstoqueCarrinho();
 
+  // ==========================================
+  // LÓGICA DE CUPONS
+  // ==========================================
+  function calcularDescontoCupom(subtotal) {
+    if (!cupomAtivo || subtotal <= 0) return 0;
+    if (subtotal < Number(cupomAtivo.minimo || 0)) return 0;
+    if (cupomAtivo.tipo === "percentual") {
+      return subtotal * (Number(cupomAtivo.valor) / 100);
+    }
+    if (cupomAtivo.tipo === "fixo") {
+      return Math.min(subtotal, Number(cupomAtivo.valor));
+    }
+    return 0;
+  }
+
+  function renderizarListaMeusCupons() {
+    const listaEl = document.getElementById("meus-cupons-lista");
+    if (!listaEl) return;
+
+    const cupons = obterCuponsDoUsuario();
+    listaEl.innerHTML = cupons.map(c => {
+      const aplicado = cupomAtivo && cupomAtivo.codigo === c.codigo;
+      return `
+        <div class="cupom-card-item ${aplicado ? "em-uso" : ""}">
+          <div class="cupom-card-info">
+            <strong>${c.codigo}</strong>
+            <span>${c.descricao}</span>
+          </div>
+          <button type="button" class="btn-usar-cupom-lista ${aplicado ? "aplicado" : ""}" data-codigo="${c.codigo}">
+            ${aplicado ? "Aplicado ✓" : "Usar"}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    listaEl.querySelectorAll(".btn-usar-cupom-lista").forEach(btn => {
+      btn.addEventListener("click", () => {
+        aplicarCupomPorCodigo(btn.dataset.codigo);
+      });
+    });
+  }
+
+  function aplicarCupomPorCodigo(codigoDigitado) {
+    const codigo = String(codigoDigitado || "").trim().toUpperCase();
+    const feedbackEl = document.getElementById("cupom-feedback");
+    const subtotal = obterSubtotalSelecionado();
+
+    if (!codigo) {
+      if (feedbackEl) {
+        feedbackEl.textContent = "Digite ou escolha um cupom acima.";
+        feedbackEl.style.color = "#b91c1c";
+      }
+      return;
+    }
+
+    const encontrado = obterCuponsDoUsuario().find(c => c.codigo === codigo);
+    if (!encontrado) {
+      if (feedbackEl) {
+        feedbackEl.textContent = `Cupom "${codigo}" não encontrado ou expirado.`;
+        feedbackEl.style.color = "#b91c1c";
+      }
+      return;
+    }
+
+    if (subtotal < Number(encontrado.minimo || 0)) {
+      const falta = Number(encontrado.minimo) - subtotal;
+      if (feedbackEl) {
+        feedbackEl.textContent = `Adicione mais ${formatarMoeda(falta)} em itens selecionados para usar ${encontrado.codigo}.`;
+        feedbackEl.style.color = "#b45309";
+      }
+      return;
+    }
+
+    cupomAtivo = encontrado;
+    localStorage.setItem("mare_alta_cupom_ativo", cupomAtivo.codigo);
+    const inputCupom = document.getElementById("input-cupom");
+    if (inputCupom) inputCupom.value = cupomAtivo.codigo;
+
+    if (feedbackEl) {
+      feedbackEl.textContent = `Cupom ${cupomAtivo.codigo} aplicado com sucesso!`;
+      feedbackEl.style.color = "#15803d";
+    }
+
+    recalcularFreteSePreenchido();
+    renderizarListaMeusCupons();
+    updateCartSummary();
+  }
+
+  function removerCupomAtivo() {
+    cupomAtivo = null;
+    localStorage.removeItem("mare_alta_cupom_ativo");
+    const inputCupom = document.getElementById("input-cupom");
+    const feedbackEl = document.getElementById("cupom-feedback");
+    if (inputCupom) inputCupom.value = "";
+    if (feedbackEl) feedbackEl.textContent = "";
+    recalcularFreteSePreenchido();
+    renderizarListaMeusCupons();
+    updateCartSummary();
+  }
+
+  document.getElementById("btn-aplicar-cupom")?.addEventListener("click", () => {
+    aplicarCupomPorCodigo(document.getElementById("input-cupom")?.value);
+  });
+
+  document.getElementById("input-cupom")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      aplicarCupomPorCodigo(e.target.value);
+    }
+  });
+
+  document.getElementById("btn-remover-cupom")?.addEventListener("click", removerCupomAtivo);
+
+  document.getElementById("btn-toggle-meus-cupons")?.addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    const listaEl = document.getElementById("meus-cupons-lista");
+    if (!listaEl) return;
+    const aberto = listaEl.style.display !== "none";
+    listaEl.style.display = aberto ? "none" : "flex";
+    btn.classList.toggle("aberto", !aberto);
+    if (!aberto) renderizarListaMeusCupons();
+  });
+
+  // ==========================================
+  // RENDERIZAÇÃO DOS ITENS DO CARRINHO
+  // ==========================================
   function renderizarCarrinho() {
     if (!cartListContainer) return;
+
+    const totalUnidades = carrinho.reduce((acc, item) => acc + (Number(item.quantidade) || 1), 0);
+    if (cartCountPill) {
+      cartCountPill.textContent = `${totalUnidades} ${totalUnidades === 1 ? "item" : "itens"}`;
+    }
+
+    const itensParaExibir = carrinho
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => filtroVisualizacao === "todos" || item.selecionado !== false);
 
     if (carrinho.length === 0) {
       cartListContainer.innerHTML = `
@@ -135,14 +324,26 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    cartListContainer.innerHTML = carrinho.map((item, index) => {
-      const precoFormatado = Number(item.preco).toFixed(2).replace(".", ",");
+    if (itensParaExibir.length === 0) {
+      cartListContainer.innerHTML = `
+        <div class="cart-empty-state">
+          <p>Nenhum item marcado como selecionado no momento.</p>
+        </div>
+      `;
+      updateCartSummary();
+      return;
+    }
+
+    cartListContainer.innerHTML = itensParaExibir.map(({ item, index }) => {
+      const precoUnit = Number(item.preco) || 0;
+      const precoFormatado = precoUnit.toFixed(2).replace(".", ",");
       const grade = obterGradeEstoqueItem(item);
       const listaTamanhos = Object.keys(grade);
       const tamanhoAtual = item.tamanho || listaTamanhos[0] || "M";
       const estoqueTamanhoAtual = Math.max(0, Number(grade[tamanhoAtual]) || 0);
       const maxPermitido = Math.max(1, estoqueTamanhoAtual);
       const qtdAtual = Math.min(Number(item.quantidade) || 1, maxPermitido);
+      const subtotalItem = formatarMoeda(precoUnit * qtdAtual);
 
       const opcoesTamanho = listaTamanhos.map(tam => {
         const qtdTam = Number(grade[tam]) || 0;
@@ -183,6 +384,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               </button>
             </div>
 
+            <div class="item-subtotal-pill">Subtotal do item: ${subtotalItem}</div>
             <span class="item-stock-hint">${textoEstoque}</span>
 
             <div class="item-badges">
@@ -222,17 +424,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         carrinho[idx].selecionado = e.target.checked;
         salvarCarrinho();
         recalcularFreteSePreenchido();
-        updateCartSummary();
+        if (filtroVisualizacao === "selecionados") {
+          renderizarCarrinho();
+        } else {
+          updateCartSummary();
+        }
       });
     });
 
     document.querySelectorAll(".btn-delete-item").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         const idx = Number(e.currentTarget.dataset.index);
+        const removido = carrinho[idx];
+        ultimoItemRemovido = { index: idx, item: { ...removido } };
         carrinho.splice(idx, 1);
         salvarCarrinho();
         recalcularFreteSePreenchido();
         renderizarCarrinho();
+        notificarCarrinho(`"${removido.nome}" removido do carrinho.`, true);
       });
     });
 
@@ -289,8 +498,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  function atualizarBarraFreteGratis(subtotal) {
+    const meta = 299;
+    const banner = document.getElementById("free-shipping-banner");
+    const texto = document.getElementById("free-shipping-text");
+    const percentEl = document.getElementById("free-shipping-percent");
+    const fillEl = document.getElementById("free-shipping-fill");
+    if (!banner || !texto || !fillEl) return;
+
+    const percentual = Math.min(100, Math.round((subtotal / meta) * 100));
+    fillEl.style.width = `${percentual}%`;
+    if (percentEl) percentEl.textContent = `${percentual}%`;
+
+    if (subtotal >= meta || (cupomAtivo && cupomAtivo.tipo === "frete")) {
+      banner.classList.add("desbloqueado");
+      texto.innerHTML = `Parabéns! Você desbloqueou <strong>Frete Grátis</strong> no envio padrão!`;
+    } else {
+      banner.classList.remove("desbloqueado");
+      const falta = meta - subtotal;
+      texto.innerHTML = `Faltam <strong>${formatarMoeda(falta)}</strong> em itens selecionados para você ganhar <strong>Frete Grátis</strong>!`;
+    }
+  }
+
+  function obterValorFreteAtivo(subtotal) {
+    if (subtotal <= 0 || !cepCalculadoValido) return 0;
+    if (tipoFreteSelecionado === "expresso") return valorFreteExpresso;
+    if (cupomAtivo && cupomAtivo.tipo === "frete") return 0;
+    return subtotal >= 299 ? 0 : valorFretePadrao;
+  }
+
   function updateCartSummary() {
     let subtotal = 0;
+    let qtdSelecionada = 0;
     if (selectedThumbsContainer) selectedThumbsContainer.innerHTML = "";
 
     carrinho.forEach((item) => {
@@ -300,6 +539,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const size = item.tamanho || "M";
 
         subtotal += price * quantity;
+        qtdSelecionada += quantity;
 
         if (selectedThumbsContainer) {
           const wrapper = document.createElement("div");
@@ -332,10 +572,77 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     });
 
-    const totalFinal = subtotal > 0 ? subtotal + valorFreteAtual : 0;
+    atualizarBarraFreteGratis(subtotal);
+
+    if (btnRemoveSelected) {
+      btnRemoveSelected.style.display = qtdSelecionada > 0 ? "inline-block" : "none";
+    }
+
+    // Valida se cupom ativo ainda atende ao valor mínimo
+    if (cupomAtivo && subtotal > 0 && subtotal < Number(cupomAtivo.minimo || 0)) {
+      const feedbackEl = document.getElementById("cupom-feedback");
+      if (feedbackEl) {
+        feedbackEl.textContent = `Cupom ${cupomAtivo.codigo} exige mínimo de ${formatarMoeda(cupomAtivo.minimo)}.`;
+        feedbackEl.style.color = "#b45309";
+      }
+    }
+
+    const descontoCupom = calcularDescontoCupom(subtotal);
+    const cupomTagEl = document.getElementById("cupom-ativo-tag");
+    const cupomTagTexto = document.getElementById("cupom-ativo-texto");
+    const linhaDesconto = document.getElementById("linha-desconto-cupom");
+    const labelDesconto = document.getElementById("label-desconto-cupom");
+    const valorDescontoEl = document.getElementById("valor-desconto-cupom");
+
+    if (cupomAtivo && subtotal > 0 && (descontoCupom > 0 || cupomAtivo.tipo === "frete")) {
+      if (cupomTagEl && cupomTagTexto) {
+        cupomTagEl.style.display = "flex";
+        cupomTagTexto.textContent = cupomAtivo.tipo === "frete"
+          ? `Cupom ${cupomAtivo.codigo}: Frete Grátis aplicado`
+          : `Cupom ${cupomAtivo.codigo}: -${formatarMoeda(descontoCupom)}`;
+      }
+      if (linhaDesconto && descontoCupom > 0) {
+        linhaDesconto.style.display = "flex";
+        if (labelDesconto) labelDesconto.textContent = `Cupom (${cupomAtivo.codigo})`;
+        if (valorDescontoEl) valorDescontoEl.textContent = `- ${formatarMoeda(descontoCupom)}`;
+      } else if (linhaDesconto) {
+        linhaDesconto.style.display = "none";
+      }
+    } else {
+      if (cupomTagEl) cupomTagEl.style.display = "none";
+      if (linhaDesconto) linhaDesconto.style.display = "none";
+    }
+
+    const freteFinal = obterValorFreteAtivo(subtotal);
+    const totalFinal = subtotal > 0 ? Math.max(0, subtotal - descontoCupom) + freteFinal : 0;
+
+    if (qtdItensSelecionadosEl) qtdItensSelecionadosEl.textContent = qtdSelecionada;
+    if (subtotalPriceElement) subtotalPriceElement.textContent = formatarMoeda(subtotal);
+
+    const valorFreteResumo = document.getElementById("valor-frete-resumo");
+    if (valorFreteResumo) {
+      if (!cepCalculadoValido || subtotal <= 0) {
+        valorFreteResumo.textContent = "A calcular";
+      } else if (freteFinal === 0) {
+        valorFreteResumo.innerHTML = `<strong style="color:#15803d;">Grátis</strong>`;
+      } else {
+        valorFreteResumo.textContent = formatarMoeda(freteFinal);
+      }
+    }
 
     if (totalPriceElement) {
-      totalPriceElement.textContent = `R$ ${totalFinal.toFixed(2).replace(".", ",")}`;
+      totalPriceElement.textContent = formatarMoeda(totalFinal);
+    }
+
+    const pixHint = document.getElementById("pix-parcelas-hint");
+    if (pixHint) {
+      if (totalFinal > 0) {
+        const valorPix = totalFinal * 0.95;
+        const parcela10x = totalFinal / 10;
+        pixHint.textContent = `${formatarMoeda(valorPix)} no PIX (5% OFF) ou 10x de ${formatarMoeda(parcela10x)} sem juros`;
+      } else {
+        pixHint.textContent = "5% OFF no PIX ou até 10x sem juros no cartão";
+      }
     }
 
     if (selectAllCheckbox) {
@@ -356,10 +663,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const cepLimpo = (cepDigitado || "").replace(/\D/g, "");
     const $resultado = $("#frete-resultado");
+    const $opcoes = $("#frete-opcoes");
     const subtotalItens = obterSubtotalSelecionado();
 
     if (cepLimpo.length !== 8) {
-      valorFreteAtual = 0;
+      cepCalculadoValido = false;
+      $opcoes.hide();
       $resultado.text("Digite um CEP válido com 8 números.").css("color", "#b91c1c");
       updateCartSummary();
       return;
@@ -369,42 +678,52 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     $.getJSON(`https://viacep.com.br/ws/${cepLimpo}/json/`, function (dados) {
       if (dados.erro) {
-        valorFreteAtual = 0;
+        cepCalculadoValido = false;
+        $opcoes.hide();
         $resultado.text("CEP não encontrado.").css("color", "#b91c1c");
         updateCartSummary();
         return;
       }
 
+      cepCalculadoValido = true;
       const uf = dados.uf;
-      let prazo = "5 a 10 dias úteis";
+      let prazoPadrao = "5 a 10 dias úteis";
+      let prazoExpresso = "2 a 4 dias úteis";
 
-      if (subtotalItens >= 299) {
-        valorFreteAtual = 0;
-        prazo = uf === "MG" ? "2 a 4 dias úteis" : "4 a 8 dias úteis";
-        $resultado
-          .html(`<strong>Frete Grátis</strong> para ${dados.localidade}/${uf} (${prazo})`)
-          .css("color", "#15803d");
+      if (uf === "MG") {
+        valorFretePadrao = 15.90;
+        valorFreteExpresso = 24.90;
+        prazoPadrao = "2 a 4 dias úteis";
+        prazoExpresso = "1 a 2 dias úteis";
+      } else if (["SP", "RJ", "ES"].includes(uf)) {
+        valorFretePadrao = 22.90;
+        valorFreteExpresso = 34.90;
+        prazoPadrao = "3 a 6 dias úteis";
+        prazoExpresso = "1 a 3 dias úteis";
       } else {
-        if (uf === "MG") {
-          valorFreteAtual = 15.90;
-          prazo = "2 a 4 dias úteis";
-        } else if (["SP", "RJ", "ES"].includes(uf)) {
-          valorFreteAtual = 22.90;
-          prazo = "3 a 6 dias úteis";
-        } else {
-          valorFreteAtual = 34.90;
-          prazo = "5 a 10 dias úteis";
-        }
-
-        const freteFormatado = valorFreteAtual.toFixed(2).replace(".", ",");
-        $resultado
-          .html(`Entrega para ${dados.localidade}/${uf}: <strong>R$ ${freteFormatado}</strong> (${prazo})`)
-          .css("color", "#0f172a");
+        valorFretePadrao = 34.90;
+        valorFreteExpresso = 49.90;
+        prazoPadrao = "5 a 10 dias úteis";
+        prazoExpresso = "2 a 5 dias úteis";
       }
+
+      const gratisPadrao = subtotalItens >= 299 || (cupomAtivo && cupomAtivo.tipo === "frete");
+      const textoPadrao = gratisPadrao ? "Grátis" : formatarMoeda(valorFretePadrao);
+
+      $("#label-frete-padrao").html(`Padrão (${prazoPadrao}) — <strong>${textoPadrao}</strong>`);
+      $("#label-frete-expresso").html(`Expresso SEDEX (${prazoExpresso}) — <strong>${formatarMoeda(valorFreteExpresso)}</strong>`);
+      $opcoes.show();
+
+      $resultado
+        .html(`Destino: <strong>${dados.localidade}/${uf}</strong>`)
+        .css("color", "#0f172a");
 
       updateCartSummary();
     }).fail(function () {
+      cepCalculadoValido = false;
+      $opcoes.hide();
       $resultado.text("Erro ao consultar CEP. Tente novamente.").css("color", "#b91c1c");
+      updateCartSummary();
     });
   }
 
@@ -428,12 +747,39 @@ document.addEventListener("DOMContentLoaded", async () => {
       calcularFretePorCep($("#cep-carrinho").val());
     });
 
+    $(document).on("change", "input[name='tipo-frete']", function () {
+      tipoFreteSelecionado = $(this).val();
+      updateCartSummary();
+    });
+
     const usuarioPerfil = JSON.parse(localStorage.getItem("usuarioLogado"));
     if (usuarioPerfil && usuarioPerfil.cep) {
       $("#cep-carrinho").val(usuarioPerfil.cep);
       calcularFretePorCep(usuarioPerfil.cep);
     }
   }
+
+  // Filtros e remoção em lote
+  document.querySelectorAll(".btn-filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".btn-filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      filtroVisualizacao = btn.dataset.filter || "todos";
+      renderizarCarrinho();
+    });
+  });
+
+  btnRemoveSelected?.addEventListener("click", () => {
+    const antes = carrinho.length;
+    carrinho = carrinho.filter(item => item.selecionado === false);
+    const removidos = antes - carrinho.length;
+    if (removidos > 0) {
+      salvarCarrinho();
+      recalcularFreteSePreenchido();
+      renderizarCarrinho();
+      notificarCarrinho(`${removidos} ${removidos === 1 ? "item removido" : "itens removidos"} do carrinho.`);
+    }
+  });
 
   if (selectAllCheckbox) {
     selectAllCheckbox.addEventListener("change", (e) => {
@@ -464,10 +810,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             <div id="checkout-etapa-form">
               <span style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#178195;font-weight:700;">Checkout Simulado</span>
               <h3 style="font-family:'Playfair Display',serif;font-size:26px;margin:4px 0 14px 0;">Finalizar Pedido</h3>
-              <p id="checkout-resumo-texto" style="font-size:14px;color:#333;margin-bottom:18px;line-height:1.5;"></p>
+              <p id="checkout-resumo-texto" style="font-size:14px;color:#333;margin-bottom:18px;line-height:1.6;"></p>
               <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;">Forma de Pagamento</label>
               <select id="checkout-pagamento" style="width:100%;padding:12px 16px;border-radius:50px;border:1px solid #d6cbb9;background:#fff;font-family:'Montserrat',sans-serif;font-size:14px;margin-bottom:20px;">
-                <option value="PIX (Aprovação Imediata)">PIX (Aprovação Imediata)</option>
+                <option value="PIX (5% de desconto aplicado)">PIX (5% OFF — Aprovação Imediata)</option>
                 <option value="Cartão de Crédito (10x sem juros)">Cartão de Crédito (até 10x sem juros)</option>
               </select>
               <button type="button" id="btn-confirmar-pedido-final" style="width:100%;background:#0A436C;color:#fff;border:none;padding:14px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer;">Confirmar Compra</button>
@@ -491,8 +837,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     const fecharBtn = document.getElementById("fechar-checkout");
     if (fecharBtn) fecharBtn.onclick = () => { modalCheckout.style.display = "none"; };
 
-    // Garante que existe um botão de finalizar compra no resumo do carrinho
     const btnFinalizar = document.getElementById("btn-finalizar-compra");
+    const selectPagamento = document.getElementById("checkout-pagamento");
+
+    function atualizarResumoModalCheckout() {
+      const selecionados = carrinho.filter(i => i.selecionado !== false);
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      if (!usuario) return;
+
+      const subtotal = obterSubtotalSelecionado();
+      const descontoCupom = calcularDescontoCupom(subtotal);
+      const frete = obterValorFreteAtivo(subtotal);
+      const baseTotal = Math.max(0, subtotal - descontoCupom) + frete;
+      const isPix = selectPagamento?.value.startsWith("PIX");
+      const totalComPagamento = isPix ? baseTotal * 0.95 : baseTotal;
+
+      document.getElementById("checkout-resumo-texto").innerHTML =
+        `Cliente: <strong>${usuario.nome}</strong><br>` +
+        `Itens selecionados: <strong>${selecionados.reduce((a, b) => a + b.quantidade, 0)} un.</strong><br>` +
+        (descontoCupom > 0 ? `Cupom (${cupomAtivo.codigo}): <strong style="color:#15803d;">-${formatarMoeda(descontoCupom)}</strong><br>` : "") +
+        `Total a pagar: <strong>${formatarMoeda(totalComPagamento)}</strong>`;
+    }
+
+    selectPagamento?.addEventListener("change", atualizarResumoModalCheckout);
 
     if (btnFinalizar) {
       btnFinalizar.addEventListener("click", (e) => {
@@ -511,14 +878,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           return;
         }
 
-        const subtotal = obterSubtotalSelecionado();
-        const total = subtotal + valorFreteAtual;
         document.getElementById("checkout-etapa-form").style.display = "block";
         document.getElementById("checkout-etapa-sucesso").style.display = "none";
-        document.getElementById("checkout-resumo-texto").innerHTML =
-          `Cliente: <strong>${usuario.nome}</strong><br>` +
-          `Itens selecionados: <strong>${selecionados.reduce((a, b) => a + b.quantidade, 0)} un.</strong><br>` +
-          `Total com frete: <strong>R$ ${total.toFixed(2).replace(".", ",")}</strong>`;
+        atualizarResumoModalCheckout();
         modalCheckout.style.display = "flex";
       });
     }
@@ -542,18 +904,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         localStorage.setItem("mare_alta_db", JSON.stringify(dadosBanco));
       }
 
-      // Gera código de rastreio e salva no histórico local
       const codigoPedido = `MA-2026-${Math.floor(1000 + Math.random() * 9000)}`;
       const hoje = new Date();
       const dataFormatada = hoje.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
-      const previsao = new Date(hoje.getTime() + 5 * 86400000).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+      const diasPrazo = tipoFreteSelecionado === "expresso" ? 2 : 5;
+      const previsao = new Date(hoje.getTime() + diasPrazo * 86400000).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
 
       const pedidosSalvos = JSON.parse(localStorage.getItem("mare_alta_pedidos")) || {};
       pedidosSalvos[codigoPedido] = {
         codigo: codigoPedido,
         status: "Em separação",
         produto: selecionados.map(i => `${i.nome} (${i.tamanho} x${i.quantidade})`).join(" + "),
-        transportadora: "Correios (SEDEX)",
+        transportadora: tipoFreteSelecionado === "expresso" ? "Correios (SEDEX Expresso)" : "Correios (PAC Padrão)",
         previsao: previsao,
         passoAtual: 2,
         historico: [
@@ -564,8 +926,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       localStorage.setItem("mare_alta_pedidos", JSON.stringify(pedidosSalvos));
       localStorage.setItem("mare_alta_ultimo_pedido", codigoPedido);
 
-      // Remove itens comprados do carrinho
+      // Remove itens comprados e limpa cupom utilizado
       carrinho = carrinho.filter(i => i.selecionado === false);
+      removerCupomAtivo();
       salvarCarrinho();
       renderizarCarrinho();
 
@@ -573,6 +936,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("checkout-etapa-form").style.display = "none";
       document.getElementById("checkout-etapa-sucesso").style.display = "block";
     });
+  }
+
+  if (cupomAtivo) {
+    const inputCupom = document.getElementById("input-cupom");
+    if (inputCupom) inputCupom.value = cupomAtivo.codigo;
   }
 
   renderizarCarrinho();
