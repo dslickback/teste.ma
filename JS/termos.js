@@ -1,8 +1,5 @@
-/* ==========================================================
-   LÓGICA DO MODAL DE LOGIN / CADASTRO / RECUPERAR SENHA
-   ========================================================== */
+
 document.addEventListener('DOMContentLoaded', function() {
-  // --- TRANSIÇÃO DO CABEÇALHO AO ROLAR (PADRÃO CARRINHO) ---
   const cabecalho = document.getElementById('cabecalho-principal');
   const logoHeader = document.getElementById('header-logo');
 
@@ -21,7 +18,6 @@ document.addEventListener('DOMContentLoaded', function() {
   window.addEventListener('scroll', checarScrollHeader);
   checarScrollHeader();
 
-  // Suporte caso a segunda seção da Home esteja presente
   window.addEventListener('scroll', function() {
     const secaoCategorias = document.querySelector('.secao-categorias');
     if (secaoCategorias) {
@@ -43,7 +39,6 @@ document.addEventListener('DOMContentLoaded', function() {
   const linkIrRecuperar = document.getElementById('link-ir-recuperar');
   const linkVoltarLogin = document.getElementById('link-voltar-login');
 
-  // Abrir Modal
   window.abrirModalAuth = function(abaInicial = 'login') {
     if (!modalAuth) return;
     modalAuth.classList.add('ativo');
@@ -192,6 +187,35 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       fecharModalAuth();
+    });
+  }
+
+  const btnMenuMobile = document.getElementById('btn-menu-mobile');
+  const navMenuMobile = document.getElementById('menu-links');
+
+  if (btnMenuMobile && navMenuMobile) {
+    btnMenuMobile.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const aberto = navMenuMobile.classList.toggle('ativo');
+      navMenuMobile.classList.toggle('aberto', aberto);
+      btnMenuMobile.classList.toggle('ativo', aberto);
+      btnMenuMobile.setAttribute('aria-expanded', String(aberto));
+    });
+
+    navMenuMobile.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        navMenuMobile.classList.remove('ativo', 'aberto');
+        btnMenuMobile.classList.remove('ativo');
+        btnMenuMobile.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#cabecalho-principal')) {
+        navMenuMobile.classList.remove('ativo', 'aberto');
+        btnMenuMobile.classList.remove('ativo');
+        btnMenuMobile.setAttribute('aria-expanded', 'false');
+      }
     });
   }
 });
