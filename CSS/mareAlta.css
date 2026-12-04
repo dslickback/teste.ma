@@ -91,6 +91,7 @@ body {
   align-items: center;
   gap: 15px;
 }
+
 .botao-entrar {
   color: #ffffff;
   text-decoration: none;
@@ -131,6 +132,28 @@ body {
   justify-content: center;
   text-decoration: none;
   transition: transform 0.3s ease;
+}
+
+#cabecalho-principal.com-scroll .btn-perfil-header {
+  transform: translateX(0);
+}
+
+.btn-perfil-header:hover {
+  transform: scale(1.08);
+}
+
+.avatar-mini {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: border-color 0.4s ease;
+}
+
+#cabecalho-principal.com-scroll .avatar-mini {
+  border-color: #178195;
 }
 
 .btn-menu-mobile {
@@ -628,6 +651,9 @@ body {
   font-weight: 400;
 }
 
+/* ==========================================================
+   SEÇÃO CONTATO (DESKTOP LADO A LADO)
+   ========================================================== */
 .secao-contato {
   background-color: #141722;
   padding: 100px 80px;
@@ -637,6 +663,7 @@ body {
 
 .container-contato {
   display: flex;
+  flex-direction: row;
   gap: 80px;
   max-width: 1200px;
   width: 100%;
@@ -645,6 +672,7 @@ body {
 
 .coluna-info {
   flex: 0 0 360px;
+  width: 360px;
   display: flex;
   flex-direction: column;
   gap: 25px;
@@ -811,10 +839,11 @@ body {
 .secao-depoimentos {
   background-color: #F5EFEB;
   color: #111111;
-  padding: 90px 80px 70px 80px;
+  padding: 90px 80px 80px 80px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow: hidden;
 }
 
 .cabecalho-depoimentos {
@@ -1415,36 +1444,6 @@ body {
   box-shadow: 0 0 0 3px rgba(189, 81, 60, 0.2) !important;
 }
 
-.btn-perfil-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  transition: transform 0.3s ease;
-}
-
-#cabecalho-principal.com-scroll .btn-perfil-header {
-  transform: translateX(0);
-}
-
-.btn-perfil-header:hover {
-  transform: scale(1.08);
-}
-
-.avatar-mini {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: border-color 0.4s ease;
-}
-
-#cabecalho-principal.com-scroll .avatar-mini {
-  border-color: #178195;
-}
-
 .toast-notificacao {
   position: fixed;
   top: 30px;
@@ -1530,150 +1529,6 @@ body {
   color: #141722;
 }
 
-@media (max-width: 1024px) {
-  #cabecalho-principal {
-    padding: 20px 40px 0 40px;
-  }
-
-  .secao-sobre-principal,
-  .secao-contato,
-  .secao-depoimentos {
-    padding: 60px 30px;
-  }
-
-  .grid-depoimentos {
-    flex-direction: column;
-  }
-
-  .banner-newsletter {
-    flex-direction: column;
-    gap: 20px;
-    text-align: center;
-  }
-
-  .formulario-newsletter {
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .campo-email-clube {
-    width: 100%;
-  }
-
-  .grid-rodape {
-    flex-direction: column;
-    gap: 30px;
-  }
-}
-
-@media (max-width: 768px) {
-  #cabecalho-principal {
-    padding: 12px 18px 0 18px;
-    width: 100%;
-  }
-
-  #cabecalho-principal.com-scroll {
-    padding: 10px 18px 0 18px;
-  }
-
-  .imagem-logo,
-  #cabecalho-principal.com-scroll .imagem-logo {
-    height: 54px;
-  }
-
-  .barra-anuncios {
-    margin-left: -18px;
-    margin-right: -18px;
-  }
-
-  .acoes-navegacao {
-    gap: 10px;
-  }
-
-  .btn-menu-mobile {
-    display: flex;
-  }
-
-  .botao-entrar {
-    transform: translateX(0);
-    padding: 6px 14px;
-    font-size: 13px;
-  }
-
-  .btn-perfil-header {
-    transform: translateX(0);
-  }
-
-  .avatar-mini {
-    width: 36px;
-    height: 36px;
-  }
-
-  .icone-carrinho {
-    opacity: 1;
-    transform: translateX(0);
-    pointer-events: auto;
-    color: #ffffff;
-  }
-
-  #cabecalho-principal.com-scroll .icone-carrinho {
-    color: #111111;
-  }
-.barra-navegacao {
-    width: 100%;
-    gap: 8px;
-  }
-
-  .acoes-navegacao {
-    gap: 10px;
-    flex-shrink: 0;
-  }
-
-  .links-navegacao {
-    display: flex;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: auto;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    background-color: #F3EFEA;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 18px;
-    padding: 24px 20px;
-    border-bottom: 1px solid #ece0c9;
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
-    transform: translateY(-20px);
-    opacity: 0;
-    pointer-events: none;
-    transition: transform 0.25s ease, opacity 0.25s ease;
-    z-index: 1001;
-  }
-
-  .links-navegacao.aberto {
-    transform: translateY(0);
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .links-navegacao a {
-    color: #141722 !important;
-    font-size: 16px;
-    font-weight: 600;
-  }
-
-  #cabecalho-principal.menu-aberto .btn-menu-mobile span {
-    background-color: #ffffff;
-  }
-
-  #cabecalho-principal.com-scroll.menu-aberto .btn-menu-mobile span {
-    background-color: #141722;
-  }
-}
-
 .wrapper-img-produto {
   position: relative;
   width: 100%;
@@ -1695,7 +1550,8 @@ body {
 .badge-produto {
   position: absolute;
   top: 14px;
-  left: 14px;
+  width: fit-content;
+  display: inline-block;
   padding: 5px 12px;
   border-radius: 50px;
   font-size: 11px;
@@ -1707,11 +1563,15 @@ body {
 }
 
 .badge-novo {
+  left: 14px;
+  right: auto;
   background-color: #0A436C;
   color: #E0BA79;
 }
 
 .badge-desconto {
+  left: auto;
+  right: 14px;
   background-color: #D95B43;
   color: #ffffff;
 }
@@ -1750,35 +1610,6 @@ body {
   color: #555555;
   font-weight: 400;
   margin-bottom: 16px;
-}
-
-.badge-produto {
-  position: absolute;
-  top: 14px;
-  width: fit-content;
-  display: inline-block;
-  padding: 5px 12px;
-  border-radius: 50px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  z-index: 2;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-}
-
-.badge-novo {
-  left: 14px;
-  right: auto;
-  background-color: #0A436C;
-  color: #E0BA79;
-}
-
-.badge-desconto {
-  left: auto;
-  right: 14px;
-  background-color: #D95B43;
-  color: #ffffff;
 }
 
 .secao-produtos {
@@ -1842,11 +1673,6 @@ body {
 
 .btn-comprar:hover {
   background-color: #126373;
-}
-
-.secao-depoimentos {
-  overflow: hidden;
-  padding-bottom: 80px;
 }
 
 .carrossel-wrapper {
@@ -1921,14 +1747,307 @@ body {
   right: 16px;
 }
 
+/* ==========================================================
+   RESPONSIVIDADE TABLET (MAX-WIDTH: 1024PX)
+   ========================================================== */
+@media (max-width: 1024px) {
+  #cabecalho-principal {
+    padding: 20px 40px 0 40px;
+  }
+
+  .secao-sobre-principal,
+  .secao-contato,
+  .secao-depoimentos {
+    padding: 60px 30px;
+  }
+
+  .grid-depoimentos {
+    flex-direction: column;
+  }
+
+  .banner-newsletter {
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .formulario-newsletter {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .campo-email-clube {
+    width: 100%;
+  }
+
+  .grid-rodape {
+    flex-direction: column;
+    gap: 30px;
+  }
+}
+
+/* ==========================================================
+   RESPONSIVIDADE MOBILE (MAX-WIDTH: 768PX)
+   ========================================================== */
 @media (max-width: 768px) {
+  #cabecalho-principal {
+    padding: 12px 18px 0 18px;
+    width: 100%;
+  }
+
+  #cabecalho-principal.com-scroll {
+    padding: 10px 18px 0 18px;
+  }
+
+  .barra-navegacao {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .imagem-logo,
+  #cabecalho-principal.com-scroll .imagem-logo {
+    height: 54px;
+  }
+
+  .barra-anuncios {
+    margin-left: -18px;
+    margin-right: -18px;
+  }
+
+  .acoes-navegacao {
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .btn-menu-mobile {
+    display: flex;
+  }
+
+  .botao-entrar {
+    transform: translateX(0);
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+
+  .btn-perfil-header {
+    transform: translateX(0);
+  }
+
+  .avatar-mini {
+    width: 36px;
+    height: 36px;
+  }
+
+  .icone-carrinho {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+    color: #ffffff;
+  }
+
+  #cabecalho-principal.com-scroll .icone-carrinho {
+    color: #111111;
+  }
+
+  .links-navegacao {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: auto;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    background-color: #F3EFEA;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    padding: 24px 20px;
+    border-bottom: 1px solid #ece0c9;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
+    transform: translateY(-20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 1001;
+  }
+
+  .links-navegacao.aberto {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .links-navegacao a {
+    color: #141722 !important;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  #cabecalho-principal.menu-aberto .btn-menu-mobile span {
+    background-color: #ffffff;
+  }
+
+  #cabecalho-principal.com-scroll.menu-aberto .btn-menu-mobile span {
+    background-color: #141722;
+  }
+
+  /* Hero / Destaque */
+  .secao-destaque {
+    height: 78vh;
+    min-height: 480px;
+  }
+
+  .imagem-fundo-secao-destaque {
+    object-position: 78% center;
+  }
+
+  .selo-verao {
+    top: 88px;
+    right: 16px;
+    padding: 7px 14px;
+  }
+
+  .selo-verao p {
+    font-size: 9px;
+  }
+
+  .selo-verao strong {
+    font-size: 12px;
+  }
+
+  .botoes-destaque {
+    bottom: 28px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: 92%;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .botao-principal,
+  .botao-secundario {
+    padding: 10px 20px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* Categorias */
+  .secao-categorias {
+    flex-direction: column;
+    min-height: auto;
+  }
+
+  .cartao-categoria {
+    min-height: 50vh;
+    padding: 40px 25px;
+  }
+
+  .conteudo-cartao h2 {
+    font-size: 32px;
+  }
+
+  /* Sobre */
+  .pagina-sobre {
+    padding-top: 105px;
+    padding-bottom: 40px;
+  }
+
+  .container-sobre {
+    flex-direction: column;
+    gap: 35px;
+  }
+
+  .coluna-imagens-sobre {
+    width: 100%;
+    height: 360px;
+  }
+
+  .img-superior {
+    width: 180px;
+    height: 190px;
+  }
+
+  .img-inferior {
+    width: 180px;
+    height: 190px;
+    left: 0;
+  }
+
+  .circulo-excelencia {
+    width: 140px;
+    height: 140px;
+    right: 90px;
+  }
+
+  .numero-anos {
+    font-size: 34px;
+  }
+
+  .texto-anos {
+    font-size: 14px;
+  }
+
+  .caixa-estatisticas {
+    flex-direction: column;
+    gap: 25px;
+    padding: 30px 20px;
+  }
+
+  /* Contato (Empilhado no Mobile) */
+  .secao-contato {
+    padding: 50px 20px;
+    height: auto;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .container-contato {
+    flex-direction: column;
+    gap: 35px;
+    width: 100%;
+  }
+
+  .coluna-info {
+    flex: none;
+    width: 100%;
+  }
+
+  .coluna-formulario {
+    display: block !important;
+    width: 100%;
+    flex: none;
+  }
+
+  .cabecalho-contato h2 {
+    font-size: 32px;
+  }
+
+  .cabecalho-contato p {
+    font-size: 16px;
+    margin-bottom: 28px;
+  }
+
+  .linha-dupla {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .campo-outline,
+  .campo-preenchido {
+    width: 100%;
+  }
+
+  /* Produtos e Depoimentos */
+  .secao-produtos {
+    padding: 60px 20px;
+  }
+
   .carrossel-track .cartao-depoimento {
     width: 75vw;
     margin: 0 10px;
-  }
-
-  .secao-produtos {
-    padding: 60px 20px;
   }
 
   .seta-depoimento {
@@ -1944,14 +2063,8 @@ body {
   .seta-next {
     right: 6px;
   }
-}
 
-@media (max-width: 768px) {
-  .pagina-sobre {
-    padding-top: 105px;
-    padding-bottom: 40px;
-  }
-
+  /* Páginas Legais e Rodapé */
   .container-legal,
   .secao-legal,
   .conteudo-legal {
@@ -1961,5 +2074,15 @@ body {
     padding-right: 18px !important;
     word-wrap: break-word;
     overflow-wrap: break-word;
+  }
+
+  .rodape-principal {
+    padding: 50px 25px 25px 25px;
+  }
+
+  .rodape-bottom {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
   }
 }
