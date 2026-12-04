@@ -19,7 +19,7 @@
         <img src="../imgs/seunome.png" alt="MaréAlta" class="icone-logo" id="header-logo">
       </a>
 
-      <nav class="menu-navegacao">
+      <nav class="menu-navegacao" id="menu-links">
         <a href="../index.html">Início</a>
         <a href="colecao.html">Coleção</a>
         <a href="Sobre.html">Sobre</a>
@@ -28,12 +28,17 @@
 
       <div class="acoes-cabecalho">
         <button class="botao-entrar">Entrar</button>
-        <button class="botao-carrinho" aria-label="Carrinho de compras">
+        <a href="carrinho.html" class="botao-carrinho" aria-label="Carrinho de compras">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <path d="M16 10a4 4 0 0 1-8 0"></path>
           </svg>
+        </a>
+        <button type="button" class="menu-hamburguer" id="btn-menu-mobile" aria-label="Abrir menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
         </button>
       </div>
     </div>
