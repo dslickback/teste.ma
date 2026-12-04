@@ -1,17 +1,17 @@
-/* ==========================================================
-   LÓGICA DE NAVEGAÇÃO E SCROLL DO CABEÇALHO
-   ========================================================== */
 window.addEventListener('scroll', function() {
   const cabecalho = document.getElementById('cabecalho-principal');
+  const logoHeader = document.getElementById('header-logo');
+
   if (cabecalho) {
-    if (window.scrollY > 40) {
+    if (window.scrollY > 60) {
       cabecalho.classList.add('com-scroll');
+      if (logoHeader) logoHeader.src = '../imgs/meunome.png';
     } else {
       cabecalho.classList.remove('com-scroll');
+      if (logoHeader) logoHeader.src = '../imgs/seunome.png';
     }
   }
 
-  // Suporte caso a segunda seção da Home esteja presente
   const secaoCategorias = document.querySelector('.secao-categorias');
   if (secaoCategorias) {
     const posicao = secaoCategorias.getBoundingClientRect();
@@ -23,9 +23,6 @@ window.addEventListener('scroll', function() {
   }
 });
 
-/* ==========================================================
-   LÓGICA DO MODAL DE LOGIN / CADASTRO / RECUPERAR SENHA
-   ========================================================== */
 document.addEventListener('DOMContentLoaded', function() {
   const modalAuth = document.getElementById('modal-auth');
   const btnFecharModal = document.getElementById('fechar-modal');
@@ -36,7 +33,6 @@ document.addEventListener('DOMContentLoaded', function() {
   const linkIrRecuperar = document.getElementById('link-ir-recuperar');
   const linkVoltarLogin = document.getElementById('link-voltar-login');
 
-  // Abrir Modal
   window.abrirModalAuth = function(abaInicial = 'login') {
     if (!modalAuth) return;
     modalAuth.classList.add('ativo');
@@ -44,14 +40,12 @@ document.addEventListener('DOMContentLoaded', function() {
     trocarAba(abaInicial);
   };
 
-  // Fechar Modal
   window.fecharModalAuth = function() {
     if (!modalAuth) return;
     modalAuth.classList.remove('ativo');
     document.body.style.overflow = '';
   };
 
-  // Troca de Abas
   function trocarAba(nomeAba) {
     if (nomeAba === 'recuperar') {
       if (abasNav) abasNav.style.display = 'none';
@@ -86,7 +80,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Abrir ao clicar em qualquer botão de entrar
   document.addEventListener('click', function(e) {
     const target = e.target.closest('.botao-entrar, [href="#login"]');
     if (target) {
@@ -109,7 +102,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // Mostrar / Ocultar Senha
   const botoesToggleSenha = document.querySelectorAll('.btn-toggle-senha');
   botoesToggleSenha.forEach(botao => {
     botao.addEventListener('click', function() {
@@ -121,7 +113,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
-  // Função Auxiliar de Erro no Botão
   function dispararErroBotao(botao, camposComErro = []) {
     botao.classList.remove('tremer');
     void botao.offsetWidth;
@@ -185,6 +176,35 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       fecharModalAuth();
+    });
+  }
+
+  const btnMenuMobile = document.getElementById('btn-menu-mobile');
+  const navMenuMobile = document.getElementById('menu-links');
+
+  if (btnMenuMobile && navMenuMobile) {
+    btnMenuMobile.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const aberto = navMenuMobile.classList.toggle('ativo');
+      navMenuMobile.classList.toggle('aberto', aberto);
+      btnMenuMobile.classList.toggle('ativo', aberto);
+      btnMenuMobile.setAttribute('aria-expanded', String(aberto));
+    });
+
+    navMenuMobile.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        navMenuMobile.classList.remove('ativo', 'aberto');
+        btnMenuMobile.classList.remove('ativo');
+        btnMenuMobile.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#cabecalho-principal')) {
+        navMenuMobile.classList.remove('ativo', 'aberto');
+        btnMenuMobile.classList.remove('ativo');
+        btnMenuMobile.setAttribute('aria-expanded', 'false');
+      }
     });
   }
 });
