@@ -763,28 +763,34 @@
             </div>
 
             <div class="conteudo-aba-perfil" id="aba-dados">
-                <div class="grid-formulario">
-                    <div class="grupo-campo">
-                        <label for="input-nome">Nome Completo</label>
-                        <input type="text" id="input-nome" disabled>
-                    </div>
-                    <div class="grupo-campo">
-                        <label for="input-email">E-mail</label>
-                        <input type="email" id="input-email" disabled>
-                    </div>
-                    <div class="grupo-campo">
-                        <label for="input-telefone">Telefone / Celular</label>
-                        <input type="tel" id="input-telefone" disabled placeholder="(34) 99812-3711">
-                    </div>
-                    <div class="grupo-campo">
-                        <label for="input-cep">CEP</label>
-                        <input type="text" id="input-cep" disabled placeholder="38400-000" maxlength="9">
-                    </div>
-                    <div class="grupo-campo">
-                        <label for="input-cidade">Cidade / UF</label>
-                        <input type="text" id="input-cidade" disabled placeholder="Uberlândia - MG">
-                    </div>
-                </div>
+    <div class="grid-formulario">
+        <div class="grupo-campo">
+            <label for="input-nome">Nome Completo</label>
+            <input type="text" id="input-nome" disabled>
+        </div>
+        <div class="grupo-campo">
+            <label for="input-email">E-mail</label>
+            <input type="email" id="input-email" disabled>
+        </div>
+
+        <div class="grupo-campo">
+            <label for="input-cpf">CPF</label>
+            <input type="text" id="input-cpf" disabled placeholder="000.000.000-00" maxlength="14" inputmode="numeric">
+        </div>
+
+        <div class="grupo-campo">
+            <label for="input-telefone">Telefone / Celular</label>
+            <input type="tel" id="input-telefone" disabled placeholder="(34) 99812-3711">
+        </div>
+        <div class="grupo-campo">
+            <label for="input-cep">CEP</label>
+            <input type="text" id="input-cep" disabled placeholder="38400-000" maxlength="9">
+        </div>
+        <div class="grupo-campo">
+            <label for="input-cidade">Cidade / UF</label>
+            <input type="text" id="input-cidade" disabled placeholder="Uberlândia - MG">
+        </div>
+    </div>
 
                 <div class="acoes-perfil-footer">
                     <a href="../index.html" class="btn-voltar-home">← Voltar para a Loja</a>
@@ -956,20 +962,23 @@
         function preencherDados() {
             $('#perfil-nome').text(usuarioLogado.nome);
             $('#perfil-email').text(usuarioLogado.email);
+            
 
             if (isAdmin) {
                 $('#cartao-perfil-root').addClass('modo-admin');
                 $('#perfil-tipo')
-                    .addClass('badge-admin')
-                    .html('<i class="fas fa-shield-halved"></i> Administrador • Acesso Total');
+                .addClass('badge-admin')
+                .html('<i class="fas fa-shield-halved"></i> Administrador');
                 $('#atalhos-admin-topo').show();
                 $('.admin-only').show();
-            } else {
+            }
+            else {
                 $('#perfil-tipo').text('Cliente VIP');
             }
 
             $('#input-nome').val(usuarioLogado.nome || '');
             $('#input-email').val(usuarioLogado.email || '');
+            $('#input-cpf').val(formatarCPF(usuarioLogado.cpf || ''));
             $('#input-telefone').val(usuarioLogado.telefone || '(34) 99812-3711');
             $('#input-cep').val(usuarioLogado.cep || '38400-100');
             $('#input-cidade').val(usuarioLogado.cidade || 'Uberlândia - MG');
@@ -1181,6 +1190,17 @@
             carregarDashboardAdmin();
             renderizarCuponsAdmin();
         }
+        function formatarCPF(valor) {
+            const digitos = String(valor || '').replace(/\D/g, '').slice(0, 11);
+            return digitos
+                .replace(/(\d{3})(\d)/, '$1.$2')
+                .replace(/(\d{3})(\d)/, '$1.$2')
+                .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        }
+
+        $('#input-cpf').on('input', function () {
+            $(this).val(formatarCPF($(this).val()));
+        });
 
         $('#input-cep').on('input', function () {
             let cep = $(this).val().replace(/\D/g, '');
@@ -1202,19 +1222,28 @@
             }
         });
 
-        let emEdicao = false;
+       let emEdicao = false;
         $('#btn-toggle-editar').on('click', function () {
             emEdicao = !emEdicao;
-            const $campos = $('#input-nome, #input-email, #input-telefone, #input-cep, #input-cidade');
+            const cpfJaCadastrado = String(usuarioLogado.cpf || '').replace(/\D/g, '').length === 11;
+            const $campos = cpfJaCadastrado
+                ? $('#input-nome, #input-email, #input-telefone, #input-cep, #input-cidade')
+                : $('#input-nome, #input-email, #input-cpf, #input-telefone, #input-cep, #input-cidade');
 
             if (emEdicao) {
                 $campos.prop('disabled', false);
+                if (cpfJaCadastrado) {
+                    $('#input-cpf').prop('disabled', true).attr('title', 'O CPF cadastrado não pode ser alterado.');
+                }
                 $(this).text('Salvar Alterações').css('background-color', '#178195');
                 $('#input-nome').focus();
             } else {
                 const emailAnterior = usuarioLogado.email;
                 const novoNome = ($('#input-nome').val() || '').trim();
                 const novoEmail = ($('#input-email').val() || '').trim();
+                const novoCpfLimpo = cpfJaCadastrado
+                    ? String(usuarioLogado.cpf).replace(/\D/g, '')
+                    : ($('#input-cpf').val() || '').replace(/\D/g, '');
                 const novoTelefone = ($('#input-telefone').val() || '').trim();
                 const novoCep = ($('#input-cep').val() || '').trim();
                 const novaCidade = ($('#input-cidade').val() || '').trim();
@@ -1225,8 +1254,15 @@
                     return;
                 }
 
+                if (novoCpfLimpo.length !== 11) {
+                    mostrarToastPerfil('Informe um CPF válido com 11 dígitos numéricos.');
+                    emEdicao = true;
+                    return;
+                }
+
                 usuarioLogado.nome = novoNome;
                 usuarioLogado.email = novoEmail;
+                usuarioLogado.cpf = formatarCPF(novoCpfLimpo);
                 usuarioLogado.telefone = novoTelefone;
                 usuarioLogado.cep = novoCep;
                 usuarioLogado.cidade = novaCidade;
@@ -1243,6 +1279,7 @@
                     );
                     if (perfilDb) {
                         perfilDb.email_perf = novoEmail;
+                        if (!perfilDb.cpf_perf) perfilDb.cpf_perf = novoCpfLimpo;
 
                         const cliDb = Array.isArray(db.Cliente)
                             ? db.Cliente.find(c => Number(c.cod_perf) === Number(perfilDb.cod_perf))
@@ -1250,6 +1287,7 @@
 
                         if (cliDb) {
                             cliDb.nome_cli = novoNome;
+                            if (!cliDb.cpf_cli) cliDb.cpf_cli = novoCpfLimpo;
                             cliDb.telefone_cli = novoTelefone;
 
                             const endDb = Array.isArray(db.Endereco)
@@ -1267,11 +1305,11 @@
                     }
                 }
 
-                $campos.prop('disabled', true);
+                $('#input-nome, #input-email, #input-cpf, #input-telefone, #input-cep, #input-cidade').prop('disabled', true);
                 $(this).text('Editar Dados').css('background-color', '#0A436C');
 
                 preencherDados();
-                mostrarToastPerfil('Dados e endereço salvos com sucesso!');
+                mostrarToastPerfil('Dados salvos com sucesso!');
             }
         });
 
@@ -1291,7 +1329,6 @@
             };
             leitor.readAsDataURL(arquivo);
         });
-a
 
         $(document).on('click', 'a[href="colecao.html"]', function (e) {
             if (sessionStorage.getItem('tipoUsuario') === 'admin') {
@@ -1314,7 +1351,7 @@ a
         setTimeout(() => $('#toast-perfil').removeClass('ativo'), 3200);
     }
 
-     $(document).on('click', '.btn-logout, .btn-logout-global, #btn-sair-conta, #btn-sair-conta-pedidos', function (e) {
+    $(document).on('click', '.btn-logout, .btn-logout-global, #btn-sair-conta, #btn-sair-conta-pedidos', function (e) {
         e.preventDefault();
         localStorage.removeItem('usuarioLogado');
         sessionStorage.removeItem('tipoUsuario');
