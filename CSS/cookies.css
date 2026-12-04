@@ -620,6 +620,26 @@
     font-weight: 600;
     cursor: pointer;
   }
+
+  #cabecalho-principal.com-scroll {
+  background-color: #f8f3ea !important;
+  border-bottom: 1px solid #ece0c9 !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12) !important;
+}
+
+#cabecalho-principal.com-scroll .menu-navegacao a {
+  color: #121829 !important;
+}
+
+#cabecalho-principal.com-scroll .menu-navegacao a:hover {
+  color: #197b88 !important;
+}
+
+#cabecalho-principal.com-scroll .botao-carrinho,
+#cabecalho-principal.com-scroll .botao-carrinho svg {
+  color: #121829 !important;
+  stroke: #121829 !important;
+}
   
   @media (max-width: 768px) {
   #cabecalho-principal {
