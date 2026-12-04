@@ -244,6 +244,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const novasCores = Array.from(form.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
             const inputImg = document.getElementById("pImg").value.trim();
             const nomeProduto = document.getElementById("pNome").value.trim();
+            const descricaoDigitada = document.getElementById("pDescricao").value.trim();
             const precoFormatado = normalizarTextoPreco(document.getElementById("pPreco").value);
             const antigoFormatado = normalizarTextoPreco(document.getElementById("pAntigo").value);
             const gradeTamanhos = nomeCatSelecionada === "Acessórios" ? ["Único"] : ["PP", "P", "M", "G", "GG"];
