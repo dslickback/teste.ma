@@ -107,8 +107,8 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <form class="form-modal" id="form-login" novalidate>
             <div class="campo-modal">
-              <label for="login-email">E-mail</label>
-              <input type="email" id="login-email" required>
+              <label for="login-email">E-mail ou CPF</label>
+              <input type="text" id="login-email" placeholder="seu@email.com ou 000.000.000-00" required>
             </div>
             <div class="campo-modal">
               <label for="login-senha">Senha</label>
@@ -138,6 +138,10 @@ document.addEventListener("DOMContentLoaded", () => {
           <form class="form-modal" id="form-cadastro" novalidate>
             <div class="campo-modal"><label for="cad-nome">Nome completo</label><input type="text" id="cad-nome" required></div>
             <div class="campo-modal"><label for="cad-email">E-mail</label><input type="email" id="cad-email" required></div>
+            <div class="campo-modal">
+              <label for="cad-cpf">CPF</label>
+              <input type="text" id="cad-cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" autocomplete="off" required>
+            </div>
             <div class="campo-modal">
               <label for="cad-celular">Celular</label>
               <input type="tel" id="cad-celular" placeholder="(00) 00000-0000" maxlength="15" inputmode="numeric" autocomplete="tel">
@@ -176,6 +180,23 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="toast-global-auth" class="toast-global-auth"></div>
   `;
   document.body.insertAdjacentHTML("beforeend", modalHTML);
+
+  function formatarCPFGlobal(valor) {
+    const apenasNumeros = String(valor || "").replace(/\D/g, "").slice(0, 11);
+    return apenasNumeros
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+  }
+
+  window.formatarCPFGlobal = formatarCPFGlobal;
+
+  const campoCpfCadastro = document.getElementById("cad-cpf");
+  if (campoCpfCadastro) {
+    campoCpfCadastro.addEventListener("input", function () {
+      this.value = formatarCPFGlobal(this.value);
+    });
+  }
 
   window.atualizarBadgeCarrinho = function () {
     const carrinho = JSON.parse(localStorage.getItem("mare_alta_carrinho")) || [];
@@ -232,7 +253,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const botoesEntrar = document.querySelectorAll("#btn-entrar-nav, .botao-entrar, .btn-entrar, [href='#login']");
     let btnPerfilExistente = document.getElementById("btn-perfil-nav") || document.querySelector('a[href*="perfil.html"]');
 
-    // Garante que o ícone da sacola nunca fique oculto em nenhuma página
     document.querySelectorAll('.icone-carrinho, .header-actions a[href*="carrinho.html"], .acoes-navegacao a[href*="carrinho.html"]').forEach((sacola) => {
       sacola.style.display = "inline-flex";
       sacola.style.opacity = "1";
@@ -354,6 +374,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const emailBusca = (emailAnterior || usuarioAtualizado.email).trim().toLowerCase();
     const emailNovo = usuarioAtualizado.email.trim().toLowerCase();
+    const cpfFormatado = formatarCPFGlobal(usuarioAtualizado.cpf || "");
 
     const usuarios = obterUsuariosCadastrados();
     const indice = usuarios.findIndex(
@@ -365,6 +386,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ...usuarios[indice],
         nome: usuarioAtualizado.nome ?? usuarios[indice].nome,
         email: emailNovo,
+        cpf: cpfFormatado || usuarios[indice].cpf || "",
         telefone: usuarioAtualizado.telefone ?? usuarios[indice].telefone,
         cep: usuarioAtualizado.cep ?? usuarios[indice].cep,
         cidade: usuarioAtualizado.cidade ?? usuarios[indice].cidade,
@@ -374,19 +396,22 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       const perfisFixos = obterPerfisFixosSalvos();
       const chaveBase = usuarioAtualizado.emailOriginal || emailBusca;
-      perfisFixos[chaveBase] = {
-        ...perfisFixos[chaveBase],
+      const dadosSalvos = {
+        ...(perfisFixos[chaveBase] || {}),
         ...usuarioAtualizado,
         email: emailNovo,
+        cpf: cpfFormatado,
         emailOriginal: chaveBase
       };
-      if (emailNovo !== chaveBase) {
-        perfisFixos[emailNovo] = perfisFixos[chaveBase];
+      perfisFixos[chaveBase] = dadosSalvos;
+      perfisFixos[emailNovo] = dadosSalvos;
+      if (cpfFormatado) {
+        perfisFixos[cpfFormatado.replace(/\D/g, "")] = dadosSalvos;
       }
       localStorage.setItem(CHAVE_PERFIS_FIXOS, JSON.stringify(perfisFixos));
     }
 
-    localStorage.setItem("usuarioLogado", JSON.stringify({ ...usuarioAtualizado, email: emailNovo }));
+    localStorage.setItem("usuarioLogado", JSON.stringify({ ...usuarioAtualizado, email: emailNovo, cpf: cpfFormatado }));
     atualizarHeaderGlobal();
   };
 
@@ -470,7 +495,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const emailInput = document.getElementById("login-email");
         const senhaInput = document.getElementById("login-senha");
-        const email = (emailInput?.value || "").trim().toLowerCase();
+        const identificador = (emailInput?.value || "").trim().toLowerCase();
+        const cpfDigitado = identificador.replace(/\D/g, "");
         const senha = senhaInput?.value || "";
 
         let db = JSON.parse(localStorage.getItem("mare_alta_db"));
@@ -489,7 +515,9 @@ document.addEventListener("DOMContentLoaded", () => {
         let user = null;
 
         const usuariosCadastrados = obterUsuariosCadastrados();
-        const contaCadastrada = usuariosCadastrados.find(u => u.email === email);
+        const contaCadastrada = usuariosCadastrados.find(
+          u => u.email === identificador || (cpfDigitado.length === 11 && (u.cpf || "").replace(/\D/g, "") === cpfDigitado)
+        );
 
         if (contaCadastrada) {
           try {
@@ -499,6 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: contaCadastrada.id,
                 nome: contaCadastrada.nome,
                 email: contaCadastrada.email,
+                cpf: formatarCPFGlobal(contaCadastrada.cpf || ""),
                 telefone: contaCadastrada.telefone || "",
                 tipo: contaCadastrada.tipo || "cliente",
                 foto: contaCadastrada.foto,
@@ -511,40 +540,14 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        const CREDENCIAIS = {
-          cliente: { email: "cliente@marealta.com", senha: "Cliente123", nome: "Marina Silva" },
-          admin: { email: "admin@marealta.com", senha: "Admin123", nome: "Administrador Maré Alta" }
-        };
-
         const perfisFixos = obterPerfisFixosSalvos();
 
-        if (!user && email === CREDENCIAIS.admin.email && senha === CREDENCIAIS.admin.senha) {
-          user = {
-            nome: CREDENCIAIS.admin.nome,
-            email: CREDENCIAIS.admin.email,
-            emailOriginal: CREDENCIAIS.admin.email,
-            tipo: "admin",
-            telefone: "(34) 99812-3711",
-            cep: "38400-100",
-            cidade: "Uberlândia - MG",
-            foto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200",
-            ...(perfisFixos[CREDENCIAIS.admin.email] || {})
-          };
-        } else if (!user && email === CREDENCIAIS.cliente.email && senha === CREDENCIAIS.cliente.senha) {
-          user = {
-            nome: CREDENCIAIS.cliente.nome,
-            email: CREDENCIAIS.cliente.email,
-            emailOriginal: CREDENCIAIS.cliente.email,
-            tipo: "cliente",
-            telefone: "(34) 99812-3711",
-            cep: "38400-100",
-            cidade: "Uberlândia - MG",
-            foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200",
-            ...(perfisFixos[CREDENCIAIS.cliente.email] || {})
-          };
-        } else if (!user && db && Array.isArray(db.Perfil)) {
+        if (!user && db && Array.isArray(db.Perfil)) {
           const perfilDb = db.Perfil.find(
-            (p) => p.email_perf.toLowerCase() === email && p.senha_perf === senha
+            (p) =>
+              (p.email_perf.toLowerCase() === identificador ||
+                (cpfDigitado.length === 11 && String(p.cpf_perf || "").replace(/\D/g, "") === cpfDigitado)) &&
+              p.senha_perf === senha
           );
           if (perfilDb) {
             const cliDb = Array.isArray(db.Cliente)
@@ -557,21 +560,61 @@ document.addEventListener("DOMContentLoaded", () => {
               ? String(endDb.cep_end).replace(/^(\d{5})(\d{3})$/, "$1-$2")
               : "38400-100";
 
+            const isPerfilAdmin = perfilDb.modo_perf.toLowerCase() === "admin";
+            const emailBase = perfilDb.email_perf.toLowerCase();
+            const overrideSalvo = perfisFixos[emailBase] || perfisFixos[identificador] || (cpfDigitado ? perfisFixos[cpfDigitado] : null) || {};
+
             user = {
               cod_perf: perfilDb.cod_perf,
               cod_cli: cliDb ? cliDb.cod_cli : null,
               cod_end: endDb ? endDb.cod_end : null,
-              nome: cliDb ? cliDb.nome_cli : perfilDb.login_perf,
+              nome: cliDb ? cliDb.nome_cli : (isPerfilAdmin ? "Administrador Maré Alta" : "Marina Silva"),
               email: perfilDb.email_perf,
-              emailOriginal: perfilDb.email_perf.toLowerCase(),
-              tipo: perfilDb.modo_perf.toLowerCase() === "admin" ? "admin" : "cliente",
+              emailOriginal: emailBase,
+              cpf: formatarCPFGlobal(perfilDb.cpf_perf || (cliDb ? cliDb.cpf_cli : "")),
+              tipo: isPerfilAdmin ? "admin" : "cliente",
               telefone: cliDb ? cliDb.telefone_cli : "(34) 99812-3711",
               cep: cepFormatado,
               cidade: endDb ? `${endDb.cidade_end} - ${endDb.estado_end}` : "Uberlândia - MG",
-              foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200",
-              ...(perfisFixos[perfilDb.email_perf.toLowerCase()] || {})
+              foto: isPerfilAdmin
+                ? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200"
+                : "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200",
+              ...overrideSalvo
             };
           }
+        }
+
+        const CREDENCIAIS = {
+          cliente: { email: "cliente@marealta.com", cpf: "12345678900", senha: "Cliente123", nome: "Marina Silva" },
+          admin: { email: "admin@marealta.com", cpf: "00000000000", senha: "Admin123", nome: "Administrador Maré Alta" }
+        };
+
+        if (!user && (identificador === CREDENCIAIS.admin.email || cpfDigitado === CREDENCIAIS.admin.cpf) && senha === CREDENCIAIS.admin.senha) {
+          user = {
+            nome: CREDENCIAIS.admin.nome,
+            email: CREDENCIAIS.admin.email,
+            emailOriginal: CREDENCIAIS.admin.email,
+            cpf: formatarCPFGlobal(CREDENCIAIS.admin.cpf),
+            tipo: "admin",
+            telefone: "(34) 99812-3711",
+            cep: "38400-100",
+            cidade: "Uberlândia - MG",
+            foto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200",
+            ...(perfisFixos[CREDENCIAIS.admin.email] || {})
+          };
+        } else if (!user && (identificador === CREDENCIAIS.cliente.email || cpfDigitado === CREDENCIAIS.cliente.cpf) && senha === CREDENCIAIS.cliente.senha) {
+          user = {
+            nome: CREDENCIAIS.cliente.nome,
+            email: CREDENCIAIS.cliente.email,
+            emailOriginal: CREDENCIAIS.cliente.email,
+            cpf: formatarCPFGlobal(CREDENCIAIS.cliente.cpf),
+            tipo: "cliente",
+            telefone: "(34) 99812-3711",
+            cep: "38400-100",
+            cidade: "Uberlândia - MG",
+            foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200",
+            ...(perfisFixos[CREDENCIAIS.cliente.email] || {})
+          };
         }
 
         if (user) {
@@ -592,7 +635,7 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.classList.add("tremer");
             setTimeout(() => btn.classList.remove("tremer"), 450);
           }
-          notificarGlobal("E-mail ou senha incorretos.");
+          notificarGlobal("E-mail/CPF ou senha incorretos.");
         }
         return;
       }
@@ -603,14 +646,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const nome = document.getElementById("cad-nome");
         const email = document.getElementById("cad-email");
+        const cpfInput = document.getElementById("cad-cpf");
         const celular = document.getElementById("cad-celular");
         const senha = document.getElementById("cad-senha");
         const confirmar = document.getElementById("cad-confirmar");
         const btnCadastro = document.getElementById("btn-cadastro-submit");
 
+        const cpfLimpo = (cpfInput?.value || "").replace(/\D/g, "");
+
         const erros = [];
         if (!nome?.value.trim()) erros.push(nome);
         if (!email?.value.trim() || !email.validity.valid) erros.push(email);
+        if (cpfLimpo.length !== 11) {
+          erros.push(cpfInput);
+          notificarGlobal("Informe um CPF válido com 11 dígitos numéricos.");
+        }
         if (!senha?.value) erros.push(senha);
         if (!confirmar?.value || senha.value !== confirmar.value) erros.push(senha, confirmar);
 
@@ -639,10 +689,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const emailNormalizado = email.value.trim().toLowerCase();
         const usuarios = obterUsuariosCadastrados();
+        const perfisFixos = obterPerfisFixosSalvos();
+        const dbAtual = JSON.parse(localStorage.getItem("mare_alta_db") || "null");
 
-        if (usuarios.some(u => u.email === emailNormalizado)) {
+        const emailsExistentes = new Set([
+          "admin@marealta.com",
+          "cliente@marealta.com",
+          ...usuarios.map(u => (u.email || "").trim().toLowerCase()),
+          ...Object.values(perfisFixos).map(p => (p.email || "").trim().toLowerCase()),
+          ...(dbAtual && Array.isArray(dbAtual.Perfil)
+            ? dbAtual.Perfil.map(p => (p.email_perf || "").trim().toLowerCase())
+            : [])
+        ]);
+
+        const cpfsExistentes = new Set([
+          "00000000000",
+          "12345678900",
+          ...usuarios.map(u => String(u.cpf || "").replace(/\D/g, "")),
+          ...Object.values(perfisFixos).map(p => String(p.cpf || "").replace(/\D/g, "")),
+          ...(dbAtual && Array.isArray(dbAtual.Perfil)
+            ? dbAtual.Perfil.map(p => String(p.cpf_perf || "").replace(/\D/g, ""))
+            : []),
+          ...(dbAtual && Array.isArray(dbAtual.Cliente)
+            ? dbAtual.Cliente.map(c => String(c.cpf_cli || "").replace(/\D/g, ""))
+            : [])
+        ]);
+
+        if (emailsExistentes.has(emailNormalizado)) {
           destacarErros([email]);
           notificarGlobal("Este e-mail já possui uma conta cadastrada.");
+          return;
+        }
+
+        if (cpfsExistentes.has(cpfLimpo)) {
+          destacarErros([cpfInput]);
+          notificarGlobal("Este CPF já está cadastrado no site.");
           return;
         }
 
@@ -653,11 +734,13 @@ document.addEventListener("DOMContentLoaded", () => {
           const hashSenha = await gerarHashSenha(senha.value, saltSenha);
           const idUsuario = `usuario-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
           const fotoUsuario = `https://ui-avatars.com/api/?name=${encodeURIComponent(nome.value.trim())}&background=178195&color=fff`;
+          const cpfFormatado = formatarCPFGlobal(cpfLimpo);
 
           const contaPersistente = {
             id: idUsuario,
             nome: nome.value.trim(),
             email: emailNormalizado,
+            cpf: cpfFormatado,
             telefone: celular?.value.trim() || "",
             tipo: "cliente",
             foto: fotoUsuario,
@@ -674,6 +757,7 @@ document.addEventListener("DOMContentLoaded", () => {
             id: contaPersistente.id,
             nome: contaPersistente.nome,
             email: contaPersistente.email,
+            cpf: contaPersistente.cpf,
             telefone: contaPersistente.telefone,
             tipo: contaPersistente.tipo,
             foto: contaPersistente.foto,
