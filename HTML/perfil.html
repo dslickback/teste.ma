@@ -210,7 +210,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* KPIs & Painel Admin */
         .admin-kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -681,7 +680,6 @@
                     </div>
                 </div>
 
-                <!-- Atalhos visíveis apenas para Administrador -->
                 <div class="atalhos-admin-topo" id="atalhos-admin-topo" style="display: none;">
                     <a href="colecaoADM.html" class="btn-atalho-catalogo">
                         <i class="fas fa-boxes-stacked"></i> Gerenciar Catálogo & Estoque
@@ -704,7 +702,6 @@
                 </button>
             </div>
 
-            <!-- ABA EXCLUSIVA ADMIN: PAINEL EXECUTIVO -->
             <div class="conteudo-aba-perfil" id="aba-painel-admin">
                 <div class="admin-kpi-grid">
                     <div class="admin-kpi-card">
@@ -765,7 +762,6 @@
                 </div>
             </div>
 
-            <!-- ABA: MEUS DADOS -->
             <div class="conteudo-aba-perfil" id="aba-dados">
                 <div class="grid-formulario">
                     <div class="grupo-campo">
@@ -799,7 +795,6 @@
                 </div>
             </div>
 
-            <!-- ABA: PEDIDOS (Cliente vê os seus; Admin pode atualizar status) -->
             <div class="conteudo-aba-perfil" id="aba-pedidos">
                 <div id="lista-pedidos-dinamicos"></div>
 
@@ -830,8 +825,6 @@
                     <button type="button" class="btn-logout btn-logout-global" id="btn-sair-conta-pedidos">Sair da Conta</button>
                 </div>
             </div>
-
-            <!-- ABA EXCLUSIVA ADMIN: GERENCIADOR DE CUPONS -->
             <div class="conteudo-aba-perfil" id="aba-cupons-admin">
                 <div class="admin-box-secao">
                     <div class="admin-box-header">
@@ -948,7 +941,6 @@
 
         const isAdmin = usuarioLogado.tipo === 'admin';
 
-        // Carrega banco se ainda não existir
         let dadosBanco = JSON.parse(localStorage.getItem('mare_alta_db'));
         if (!dadosBanco || !Array.isArray(dadosBanco.Produto)) {
             try {
@@ -988,7 +980,6 @@
 
         preencherDados();
 
-        // Define aba inicial conforme tipo de usuário
         if (isAdmin) {
             const btnPainel = $('.btn-aba-perfil[data-aba="painel-admin"]')[0];
             alternarAbaPerfil('painel-admin', btnPainel);
@@ -997,7 +988,6 @@
             alternarAbaPerfil('dados', btnDados);
         }
 
-        // Renderiza pedidos (com seletor de status se for Admin)
         function renderizarPedidosPerfil() {
             const pedidosGerados = JSON.parse(localStorage.getItem('mare_alta_pedidos')) || {};
             const listaCodigos = Object.keys(pedidosGerados);
@@ -1068,9 +1058,6 @@
 
         renderizarPedidosPerfil();
 
-        // ==========================================
-        // PAINEL EXECUTIVO & CUPONS (ADMIN)
-        // ==========================================
         if (isAdmin) {
             function carregarDashboardAdmin() {
                 const produtos = Array.isArray(dadosBanco.Produto) ? dadosBanco.Produto : [];
@@ -1195,9 +1182,6 @@
             renderizarCuponsAdmin();
         }
 
-        // ==========================================
-        // EDIÇÃO DE DADOS PESSOAIS E FOTO
-        // ==========================================
         $('#input-cep').on('input', function () {
             let cep = $(this).val().replace(/\D/g, '');
             if (cep.length > 5) {
@@ -1308,11 +1292,6 @@
             leitor.readAsDataURL(arquivo);
         });
 a
-        $('.btn-logout-global').on('click', function () {
-            localStorage.removeItem('usuarioLogado');azz
-            sessionStorage.removeItem('tipoUsuario');
-            window.location.href = '../index.html';
-        });
 
         $(document).on('click', 'a[href="colecao.html"]', function (e) {
             if (sessionStorage.getItem('tipoUsuario') === 'admin') {
@@ -1334,6 +1313,13 @@ a
         $('#toast-perfil').addClass('ativo');
         setTimeout(() => $('#toast-perfil').removeClass('ativo'), 3200);
     }
+
+     $(document).on('click', '.btn-logout, .btn-logout-global, #btn-sair-conta, #btn-sair-conta-pedidos', function (e) {
+        e.preventDefault();
+        localStorage.removeItem('usuarioLogado');
+        sessionStorage.removeItem('tipoUsuario');
+        window.location.href = '../index.html';
+    });
     </script>
 </body>
 </html>
