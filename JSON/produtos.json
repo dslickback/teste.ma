@@ -1,21 +1,23 @@
 {
   "Mare_Alta": {
     "Perfil": [
-      {
-        "cod_perf": 11,
-        "login_perf": "anaoliveira",
-        "senha_perf": "senha123",
-        "email_perf": "ana.oliveira@email.com",
-        "modo_perf": "Cliente"
-      },
-      {
-        "cod_perf": 12,
-        "login_perf": "marcoscosta",
-        "senha_perf": "senha123",
-        "email_perf": "marcos.costa@email.com",
-        "modo_perf": "Cliente"
-      }
-    ],
+  {
+    "cod_perf": 1,
+    "login_perf": "admin",
+    "email_perf": "admin@marealta.com",
+    "cpf_perf": "00000000000",
+    "senha_perf": "Admin123",
+    "modo_perf": "admin"
+  },
+  {
+    "cod_perf": 2,
+    "login_perf": "marina",
+    "email_perf": "cliente@marealta.com",
+    "cpf_perf": "12345678900",
+    "senha_perf": "Cliente123",
+    "modo_perf": "cliente"
+  }
+],
     "Endereco": [
       {
         "cod_end": 11,
