@@ -633,19 +633,107 @@
             .acoes-perfil-footer { flex-direction: column; align-items: stretch; text-align: center; }
             .grupo-botoes-direita { justify-content: center; }
         }
+
+        .menu-hamburguer {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            width: 38px;
+            height: 38px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            z-index: 1002;
+        }
+
+        .menu-hamburguer span {
+            display: block;
+            width: 24px;
+            height: 2.5px;
+            background-color: #141722;
+            border-radius: 4px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .menu-hamburguer.ativo span:nth-child(1) {
+            transform: translateY(7.5px) rotate(45deg);
+        }
+
+        .menu-hamburguer.ativo span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-hamburguer.ativo span:nth-child(3) {
+            transform: translateY(-7.5px) rotate(-45deg);
+        }
+
+        @media (max-width: 768px) {
+            .secao-perfil {
+                padding: 115px 14px 60px 14px;
+            }
+
+            .menu-hamburguer {
+                display: flex;
+            }
+
+            .links-navegacao {
+                position: fixed;
+                top: 80px;
+                left: 0;
+                width: 100%;
+                background-color: #F8F3EA;
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+                padding: 28px 20px;
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+                border-bottom: 1px solid #E1D9CD;
+                transform: translateY(-130%);
+                opacity: 0;
+                pointer-events: none;
+                transition: transform 0.3s ease, opacity 0.3s ease;
+                z-index: 1001;
+            }
+
+            .links-navegacao.ativo,
+            .links-navegacao.aberto {
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .links-navegacao a {
+                color: #141722 !important;
+                font-size: 16px;
+                font-weight: 600;
+            }
+
+            .info-usuario-head h1 {
+                font-size: 24px;
+            }
+
+            .avatar-container {
+                width: 86px;
+                height: 86px;
+            }
+        }
+
     </style>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
-    <header id="cabecalho-principal" class="com-scroll">
+   <header id="cabecalho-principal" class="com-scroll">
         <nav class="barra-navegacao">
             <a href="../index.html" class="logotipo">
                 <img src="../imgs/meunome.png" alt="Logo Maré Alta" class="imagem-logo">
             </a>
-            <ul class="links-navegacao">
+            <ul class="links-navegacao" id="menu-links">
                 <li><a href="../index.html">Início</a></li>
                 <li><a href="colecao.html">Coleção</a></li>
-                <li><a href="Sobre.html">Sobre</a></li>                
+                <li><a href="Sobre.html">Sobre</a></li>
                 <li><a href="../index.html#contato">Contato</a></li>
             </ul>
             <div class="acoes-navegacao">
@@ -655,6 +743,11 @@
                 <a href="carrinho.html" class="icone-carrinho" aria-label="Carrinho de compras">
                     <i class="fas fa-shopping-bag"></i>
                 </a>
+                <button type="button" class="menu-hamburguer" id="btn-menu-mobile" aria-label="Abrir menu" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
             </div>
         </nav>
     </header>
@@ -1356,6 +1449,25 @@
         localStorage.removeItem('usuarioLogado');
         sessionStorage.removeItem('tipoUsuario');
         window.location.href = '../index.html';
+    });
+
+    $(document).on('click', '#btn-menu-mobile, .menu-hamburguer', function (e) {
+        e.stopPropagation();
+        const $menu = $('#menu-links, .links-navegacao');
+        const aberto = $menu.toggleClass('ativo aberto').hasClass('ativo');
+        $(this).toggleClass('ativo', aberto).attr('aria-expanded', aberto);
+    });
+
+    $(document).on('click', '#menu-links a, .links-navegacao a', function () {
+        $('#menu-links, .links-navegacao').removeClass('ativo aberto');
+        $('#btn-menu-mobile, .menu-hamburguer').removeClass('ativo').attr('aria-expanded', 'false');
+    });
+
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('#cabecalho-principal').length) {
+            $('#menu-links, .links-navegacao').removeClass('ativo aberto');
+            $('#btn-menu-mobile, .menu-hamburguer').removeClass('ativo').attr('aria-expanded', 'false');
+        }
     });
     </script>
 </body>
