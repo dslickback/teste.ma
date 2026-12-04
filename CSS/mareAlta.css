@@ -1619,161 +1619,58 @@ body {
   #cabecalho-principal.com-scroll .icone-carrinho {
     color: #111111;
   }
+.barra-navegacao {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .acoes-navegacao {
+    gap: 10px;
+    flex-shrink: 0;
+  }
 
   .links-navegacao {
     display: flex;
-    position: fixed;
-    top: 0;
-    right: -100%;
-    width: 75%;
-    max-width: 280px;
-    height: 100vh;
-    background-color: #141722;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: auto;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    background-color: #F3EFEA;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 28px;
-    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.45);
-    transition: right 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+    gap: 18px;
+    padding: 24px 20px;
+    border-bottom: 1px solid #ece0c9;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
+    transform: translateY(-20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
     z-index: 1001;
   }
 
   .links-navegacao.aberto {
-    right: 0;
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .links-navegacao a {
-    color: #ffffff !important;
-    font-size: 18px;
-    font-weight: 500;
+    color: #141722 !important;
+    font-size: 16px;
+    font-weight: 600;
   }
 
   #cabecalho-principal.menu-aberto .btn-menu-mobile span {
     background-color: #ffffff;
   }
 
-  .secao-destaque {
-    height: 78vh;
-    min-height: 480px;
-  }
-
-  .imagem-fundo-secao-destaque {
-    object-position: 78% center;
-  }
-
-  .selo-verao {
-    top: 88px;
-    right: 16px;
-    padding: 7px 14px;
-  }
-
-  .selo-verao p {
-    font-size: 9px;
-  }
-
-  .selo-verao strong {
-    font-size: 12px;
-  }
-
-  .botoes-destaque {
-    bottom: 28px;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: 92%;
-    justify-content: center;
-    gap: 10px;
-  }
-
-  .botao-principal,
-  .botao-secundario {
-    padding: 10px 20px;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-
-  .secao-categorias {
-    flex-direction: column;
-    min-height: auto;
-  }
-
-  .cartao-categoria {
-    min-height: 50vh;
-    padding: 40px 25px;
-  }
-
-  .conteudo-cartao h2 {
-    font-size: 32px;
-  }
-
-  .container-sobre {
-    flex-direction: column;
-    gap: 35px;
-  }
-
-  .coluna-imagens-sobre {
-    width: 100%;
-    height: 360px;
-  }
-
-  .img-superior {
-    width: 180px;
-    height: 190px;
-  }
-
-  .img-inferior {
-    width: 180px;
-    height: 190px;
-    left: 0;
-  }
-
-  .circulo-excelencia {
-    width: 140px;
-    height: 140px;
-    right: 90px;
-  }
-
-  .numero-anos {
-    font-size: 34px;
-  }
-
-  .texto-anos {
-    font-size: 14px;
-  }
-
-  .caixa-estatisticas {
-    flex-direction: column;
-    gap: 25px;
-    padding: 30px 20px;
-  }
-
-  .container-contato {
-    flex-direction: column;
-    gap: 40px;
-  }
-
-  .coluna-info {
-    flex: none;
-    width: 100%;
-  }
-
-  .cabecalho-contato h2 {
-    font-size: 34px;
-  }
-
-  .linha-dupla {
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .rodape-principal {
-    padding: 50px 25px 25px 25px;
-  }
-
-  .rodape-bottom {
-    flex-direction: column;
-    gap: 15px;
-    text-align: center;
+  #cabecalho-principal.com-scroll.menu-aberto .btn-menu-mobile span {
+    background-color: #141722;
   }
 }
 
@@ -2046,5 +1943,23 @@ body {
 
   .seta-next {
     right: 6px;
+  }
+}
+
+@media (max-width: 768px) {
+  .pagina-sobre {
+    padding-top: 105px;
+    padding-bottom: 40px;
+  }
+
+  .container-legal,
+  .secao-legal,
+  .conteudo-legal {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
   }
 }
