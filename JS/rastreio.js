@@ -13,6 +13,34 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }
   }
+  const btnMenuMobile = document.getElementById('btn-menu-mobile');
+  const navMenuMobile = document.getElementById('menu-links');
+
+  if (btnMenuMobile && navMenuMobile) {
+    btnMenuMobile.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const aberto = navMenuMobile.classList.toggle('ativo');
+      navMenuMobile.classList.toggle('aberto', aberto);
+      btnMenuMobile.classList.toggle('ativo', aberto);
+      btnMenuMobile.setAttribute('aria-expanded', String(aberto));
+    });
+
+    navMenuMobile.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        navMenuMobile.classList.remove('ativo', 'aberto');
+        btnMenuMobile.classList.remove('ativo');
+        btnMenuMobile.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#cabecalho-principal')) {
+        navMenuMobile.classList.remove('ativo', 'aberto');
+        btnMenuMobile.classList.remove('ativo');
+        btnMenuMobile.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 
   window.addEventListener('scroll', checarScrollHeader);
   checarScrollHeader();
