@@ -1,11 +1,13 @@
-/* ==========================================================
-   1. RESET E ESTILOS BASE
-   ========================================================== */
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
+html {
+  max-width: 100%;
+}
+
 
 body {
   font-family: 'Montserrat', sans-serif;
@@ -13,6 +15,8 @@ body {
   color: #555555;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 a {
@@ -20,9 +24,6 @@ a {
   text-decoration: none;
 }
 
-/* ==========================================================
-   2. CABEÇALHO PRINCIPAL
-   ========================================================== */
 #cabecalho-principal {
   position: fixed;
   top: 0;
@@ -85,7 +86,51 @@ a {
   align-items: center;
   gap: 22px;
 }
+#cabecalho-principal .botao-carrinho,
+#cabecalho-principal .botao-carrinho svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
 
+.menu-hamburguer {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 38px;
+  height: 38px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  z-index: 1002;
+}
+
+.menu-hamburguer span {
+  display: block;
+  width: 24px;
+  height: 2.5px;
+  background-color: #ffffff;
+  border-radius: 4px;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
+}
+
+#cabecalho-principal.com-scroll .menu-hamburguer span {
+  background-color: #121829;
+}
+
+.menu-hamburguer.ativo span:nth-child(1) {
+  transform: translateY(7.5px) rotate(45deg);
+}
+
+.menu-hamburguer.ativo span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-hamburguer.ativo span:nth-child(3) {
+  transform: translateY(-7.5px) rotate(-45deg);
+}
 #cabecalho-principal .botao-carrinho {
   background: transparent;
   border: none;
@@ -657,37 +702,204 @@ a {
 .links-legais-rodape a { color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s; }
 .links-legais-rodape a:hover { color: #ffffff; }
 
-/* ==========================================================
-   8. RESPONSIVIDADE
-   ========================================================== */
+#cabecalho-principal.com-scroll {
+  background-color: #f8f3ea !important;
+  border-bottom: 1px solid #ece0c9 !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12) !important;
+}
+
+#cabecalho-principal.com-scroll .menu-navegacao a {
+  color: #121829 !important;
+}
+
+#cabecalho-principal.com-scroll .menu-navegacao a:hover {
+  color: #197b88 !important;
+}
+
+#cabecalho-principal.com-scroll .botao-carrinho,
+#cabecalho-principal.com-scroll .botao-carrinho svg {
+  color: #121829 !important;
+  stroke: #121829 !important;
+}
+
+
 @media (max-width: 992px) {
   .grid-passos {
     grid-template-columns: repeat(2, 1fr);
   }
 }
-
 @media (max-width: 768px) {
-  .grid-passos, .grid-duvidas, .grid-informacoes-pedido {
+  #cabecalho-principal {
+    width: 100%;
+    max-width: 100vw;
+  }
+
+  .container-cabecalho,
+  #cabecalho-principal.com-scroll .container-cabecalho {
+    padding: 10px 14px;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .icone-logo {
+    height: 46px;
+  }
+
+  .acoes-cabecalho {
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  #cabecalho-principal .botao-entrar {
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+
+  .menu-hamburguer {
+    display: flex;
+  }
+
+  .menu-navegacao {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: #f8f3ea;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 24px 20px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
+    border-bottom: 1px solid #ece0c9;
+    transform: translateY(-20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 1001;
+  }
+
+  .menu-navegacao.ativo,
+  .menu-navegacao.aberto {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #cabecalho-principal .menu-navegacao a {
+    color: #121829 !important;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  /* Banner e Busca */
+  .banner-rastreio {
+    padding: 110px 16px 45px 16px;
+  }
+
+  .banner-rastreio h1 {
+    font-size: 26px;
+  }
+
+  .subtitulo-banner {
+    font-size: 13px;
+  }
+
+  .conteudo-rastreio {
+    padding: 35px 14px 60px 14px;
+  }
+
+  .bar-busca-rastreio {
+    padding: 6px 6px 6px 14px;
+    gap: 6px;
+  }
+
+  .icone-lupa {
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
+  }
+
+  .bar-busca-rastreio input {
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .btn-buscar-rastreio {
+    padding: 11px 18px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .caixa-alerta-teste {
+    flex-direction: column;
+    text-align: center;
+    padding: 16px;
+    margin-bottom: 40px;
+  }
+
+  .grid-passos,
+  .grid-duvidas,
+  .grid-informacoes-pedido {
     grid-template-columns: 1fr;
   }
-  .rodape-principal {
-    padding: 60px 30px 30px 30px;
+
+  /* Cards de Resultado e Barra de Progresso */
+  .card-detalhes-pedido,
+  .card-progresso-entrega,
+  .card-historico-movimentacoes {
+    padding: 20px 16px;
   }
-  .grid-rodape {
+
+  .cabecalho-card-detalhes {
     flex-direction: column;
-    gap: 30px;
+    gap: 10px;
   }
-  .rodape-bottom {
-    flex-direction: column;
-    gap: 15px;
-    text-align: center;
+
+  .cabecalho-card-detalhes h2 {
+    font-size: 18px;
   }
-  .menu-navegacao {
-    display: none;
+
+  .linha-progresso-wrapper {
+    padding: 0;
   }
+
+  .linha-trilho,
+  .linha-preenchimento {
+    top: 12px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .circulo-etapa {
+    width: 24px;
+    height: 24px;
+    border-width: 2px;
+  }
+
+  .etapa-item span {
+    font-size: 9px;
+  }
+
   .card-suporte-ajuda {
     flex-direction: column;
     gap: 15px;
+    text-align: center;
+    padding: 20px 16px;
+  }
+
+  .rodape-principal {
+    padding: 50px 20px 25px 20px;
+  }
+
+  .grid-rodape {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .rodape-bottom {
+    flex-direction: column;
+    gap: 14px;
     text-align: center;
   }
 }
