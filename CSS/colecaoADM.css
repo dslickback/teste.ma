@@ -24,6 +24,23 @@ body.feminino {
     --accent-light: #fff0a8;
 }
 
+body.infantil {
+    --banner-green: #c84b31;
+    --banner-green-dark: #96331e;
+    --accent: #ffd166;
+    --accent-light: #fff3d1;
+}
+
+body.infantil .section-title em {
+    color: #c84b31;
+}
+
+body.infantil .feminino-only,
+body.infantil .masculino-only {
+    display: none !important;
+}
+
+
 html {
     scroll-behavior: smooth;
 }
@@ -769,6 +786,16 @@ body.feminino .section-title em {
         flex-direction: column;
         gap: 15px;
         text-align: center;
+    }
+    .gender-toggle {
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 26px;
+    }
+
+    .gender-btn {
+        padding: 6px 14px;
+        font-size: 12px;
     }
 }
 
