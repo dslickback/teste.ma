@@ -24,11 +24,10 @@ body.feminino {
     --accent-light: #fff0a8;
 }
 
-
 body.infantil {
-    --banner-green: #f2c94c;
-    --banner-green-dark: #d9ae2b;
-    --accent: #141722;
+    --banner-green: #f9e287;
+    --banner-green-dark: #e6c85c;
+    --accent: #0a436c;
     --accent-light: #fffbe6;
 }
 
@@ -36,17 +35,37 @@ body.infantil .hero-banner {
     color: #141722;
 }
 
+body.infantil .hero-titles .subtitle,
+body.infantil .hero-titles .description {
+    color: #2b3042;
+    opacity: 1;
+}
+
 body.infantil .hero-titles .main-title span {
     color: #0a436c;
 }
 
+body.infantil .gender-toggle {
+    background: rgba(20, 23, 34, 0.12);
+}
+
 body.infantil .gender-btn {
-    color: rgba(20, 23, 34, 0.8);
+    color: #141722;
 }
 
 body.infantil .gender-btn.active {
     background: #141722;
-    color: #f2c94c;
+    color: #f9e287;
+}
+
+body.infantil .tag:hover,
+body.infantil .tag.active,
+body.infantil .btn-see-more,
+body.infantil .btn-entrar,
+body.infantil .btn-add-cart,
+body.infantil .size-btn.active {
+    color: #141722;
+    font-weight: 600;
 }
 
 body.infantil .section-title em {
