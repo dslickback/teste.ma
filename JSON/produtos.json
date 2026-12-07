@@ -356,6 +356,21 @@
         "img": "../imgs/sunga-7.png",
         "cores": ["black", "white"],
         "novo": false
+      },
+      {
+        "cod_prod": 301,
+        "nome_prod": "Conjunto Surf Infantil Proteção UV50+",
+        "preco_prod": "R$ 139,90",
+        "preco_antigo_prod": "R$ 169,90",
+        "descricao_prod": "Camisa manga longa com proteção solar UV50+ e sunga boxer estampada.",
+        "tamanho_prod": "6",
+        "tamanhos": ["2", "4", "6", "8", "10"],
+        "cor_prod": "cyan",
+        "genero": "infantil",
+        "cod_cat": 1,
+        "img": "../imgs/bermuda-1.png",
+        "cores": ["cyan", "navy", "yellow"],
+        "novo": true
       }
     ],
     "Estoque": [
@@ -377,7 +392,8 @@
       { "cod_esto": 16, "quantidade_esto": 11, "grade_estoque": { "PP": 0, "P": 3, "M": 4, "G": 3, "GG": 1 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 16 },
       { "cod_esto": 17, "quantidade_esto": 20, "grade_estoque": { "PP": 2, "P": 5, "M": 6, "G": 4, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 17 },
       { "cod_esto": 18, "quantidade_esto": 40, "grade_estoque": { "PP": 6, "P": 10, "M": 12, "G": 8, "GG": 4 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 18 },
-      { "cod_esto": 19, "quantidade_esto": 27, "grade_estoque": { "PP": 3, "P": 7, "M": 8, "G": 6, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 19 }
+      { "cod_esto": 19, "quantidade_esto": 27, "grade_estoque": { "PP": 3, "P": 7, "M": 8, "G": 6, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 19 },
+      { "cod_esto": 301, "quantidade_esto": 27, "grade_estoque": { "PP": 3, "P": 7, "M": 8, "G": 6, "GG": 3 }, "data_atualizacao_esto": "2026-11-30", "cod_prod": 301 }
     ],
     "Cupom": [
       { "cod_cup": 1, "nome_cup": "VERAO10", "perc_cup": 10.00, "data_validade_cup": "2026-12-31" },
