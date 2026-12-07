@@ -60,6 +60,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             titulo: "Feminina",
             descricao: "Biquínis, maiôs, saídas e peças leves para viver o verão com estilo",
             categorias: ["Todos", "Biquíni", "Maiô", "Saída de Praia", "Vestido", "Kit", "Acessórios"]
+        },
+        infantil: {
+            titulo: "Infantil",
+            descricao: "Biquínis, sungas, conjuntos com proteção UV50+ e kits família para os pequenos",
+            categorias: ["Todos", "Biquíni Infantil", "Maiô Infantil", "Sunga Infantil", "Bermuda Infantil", "Proteção UV", "Kit Família", "Acessórios"]
         }
     };
 
@@ -79,7 +84,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const form = document.getElementById("addProductForm");
     const selectCat = document.getElementById("pCat");
 
-    let generoAtual = window.location.hash === "#feminino" ? "feminino" : "masculino";
+    let generoAtual = window.location.hash === "#feminino"
+    ? "feminino"
+    : (window.location.hash === "#infantil" ? "infantil" : "masculino");
     let filtroAtual = "Todos";
     let mostrandoTodos = false;
 
@@ -156,8 +163,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         return cat ? cat.nome_cat : "Geral";
     }
 
-    function obterEstoqueProduto(codProd, categoria) {
-        const padrao = categoria === "Acessórios" ? { "Único": 10 } : { PP: 3, P: 5, M: 6, G: 4, GG: 2 };
+    function obterEstoqueProduto(codProd, categoria, genero = generoAtual) {
+        const isInfantil = genero === "infantil";
+        const padrao = categoria === "Acessórios"
+            ? { "Único": 10 }
+            : (isInfantil
+                ? { "2": 4, "4": 5, "6": 6, "8": 4, "10": 3 }
+                : { PP: 3, P: 5, M: 6, G: 4, GG: 2 });
+
         const reg = dadosBanco.Estoque.find(e => Number(e.cod_prod) === Number(codProd));
         if (!reg) return padrao;
         if (reg.grade_estoque && typeof reg.grade_estoque === "object") {
@@ -166,7 +179,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         const total = Number(reg.quantidade_esto) || 0;
         if (categoria === "Acessórios") return { "Único": total };
         const base = Math.max(1, Math.floor(total / 5));
-        return { PP: base, P: base, M: total - base * 4, G: base, GG: base };
+        return isInfantil
+            ? { "2": base, "4": base, "6": total - base * 4, "8": base, "10": base }
+            : { PP: base, P: base, M: total - base * 4, G: base, GG: base };
     }
 
     function salvarEAtualizar() {
@@ -247,10 +262,16 @@ document.addEventListener("DOMContentLoaded", async () => {
             const descricaoDigitada = document.getElementById("pDescricao").value.trim();
             const precoFormatado = normalizarTextoPreco(document.getElementById("pPreco").value);
             const antigoFormatado = normalizarTextoPreco(document.getElementById("pAntigo").value);
-            const gradeTamanhos = nomeCatSelecionada === "Acessórios" ? ["Único"] : ["PP", "P", "M", "G", "GG"];
+
+            const isInfantil = generoAtual === "infantil";
+            const gradeTamanhos = nomeCatSelecionada === "Acessórios"
+                ? ["Único"]
+                : (isInfantil ? ["2", "4", "6", "8", "10"] : ["PP", "P", "M", "G", "GG"]);
             const gradeEstoque = nomeCatSelecionada === "Acessórios"
                 ? { "Único": 15 }
-                : { PP: 3, P: 5, M: 6, G: 4, GG: 2 };
+                : (isInfantil
+                    ? { "2": 4, "4": 5, "6": 6, "8": 4, "10": 3 }
+                    : { PP: 3, P: 5, M: 6, G: 4, GG: 2 });
 
             let caminhoImagem = inputImg;
             if (!inputImg.startsWith("http") && !inputImg.startsWith("../imgs/") && !inputImg.startsWith("imgs/") && !inputImg.startsWith("data:")) {
@@ -377,7 +398,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const produtosHTML = visiveis.map(produto => {
             const nomeCategoria = obterNomeCategoria(produto.cod_cat);
             const { badgeHtml, parcelaTexto } = gerarSeloEDetalhesPreco(produto.preco_prod, produto.preco_antigo_prod, produto.novo);
-            const grade = obterEstoqueProduto(produto.cod_prod, nomeCategoria);
+            const grade = obterEstoqueProduto(produto.cod_prod, nomeCategoria, produto.genero);
             const { botoesHtml, textoEstoque } = criarTamanhos(grade);
             return `
             <article class="product-card" data-cod="${produto.cod_prod}">
@@ -474,6 +495,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         document.body.classList.toggle("feminino", generoAtual === "feminino");
         document.body.classList.toggle("masculino", generoAtual === "masculino");
+        document.body.classList.toggle("infantil", generoAtual === "infantil");
 
         genderBtns.forEach(btn => {
             btn.classList.toggle("active", btn.dataset.gender === generoAtual);
