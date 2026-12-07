@@ -33,6 +33,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             { cod_prod: 2, cat: "Biquíni", nome: "Biquíni Cortininha Sol Amarelo", descricao: "Top cortininha com bojo removível e calcinha de amarração lateral com ponteiras douradas anticorrosivas.", preco: "R$ 159,90", antigo: "R$ 199,90", img: "../imgs/biqui-2.png", cores: ["khaki", "gold"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 0, P: 4, M: 5, G: 4, GG: 2 } },
             { cod_prod: 3, cat: "Kit", nome: "Conjunto 3 Peças Tricô Listrado", descricao: "Acompanha top, calcinha cintura alta e saída de praia coordenada em tricô leve respirável.", preco: "R$ 329,90", antigo: "R$ 389,90", img: "../imgs/biqui-3.png", cores: ["navy", "beige"], novo: true, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 1, P: 3, M: 4, G: 3, GG: 1 } },
             { cod_prod: 4, cat: "Biquíni", nome: "Biquíni Azulejo Português", descricao: "Estampa exclusiva em tons de azul mediterrâneo, forro macio de toque gelado e costura embutida.", preco: "R$ 189,90", antigo: "R$ 229,90", img: "../imgs/biqui-4.png", cores: ["royalblue", "white"], novo: false, tamanhos: ["PP", "P", "M", "G", "GG"], grade_estoque: { PP: 3, P: 5, M: 5, G: 3, GG: 2 } }
+        ],
+        infantil: [
+            { cod_prod: 301, cat: "Proteção UV", nome: "Conjunto Surf Infantil UV50+", descricao: "Camisa manga longa com proteção solar UV50+ e sunga boxer estampada.", preco: "R$ 139,90", antigo: "R$ 169,90", img: "../imgs/sunga-1.png", cores: ["cyan", "navy"], novo: true, tamanhos: ["2", "4", "6", "8", "10"], grade_estoque: { "2": 4, "4": 6, "6": 6, "8": 5, "10": 3 } },
+            { cod_prod: 302, cat: "Biquíni Infantil", nome: "Biquíni Infantil Babados Sol", descricao: "Conjunto leve com proteção UV50+, forro macio e babados delicados.", preco: "R$ 119,90", antigo: "R$ 149,90", img: "../imgs/biqui-2.png", cores: ["khaki", "pink"], novo: true, tamanhos: ["2", "4", "6", "8", "10"], grade_estoque: { "2": 3, "4": 5, "6": 5, "8": 4, "10": 2 } }
         ]
     };
 
@@ -46,6 +50,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             titulo: "Feminina",
             descricao: "Biquínis, maiôs, saídas e peças leves para viver o verão com estilo",
             categorias: ["Todos", "Biquíni", "Maiô", "Saída de Praia", "Vestido", "Kit", "Acessórios"]
+        },
+        infantil: {
+            titulo: "Infantil",
+            descricao: "Biquínis, sungas, conjuntos com proteção UV50+ e kits família para os pequenos",
+            categorias: ["Todos", "Biquíni Infantil", "Maiô Infantil", "Sunga Infantil", "Bermuda Infantil", "Proteção UV", "Kit Família", "Acessórios"]
         }
     };
 
@@ -62,7 +71,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const paramsUrl = new URLSearchParams(window.location.search);
     const produtoUrlId = Number(paramsUrl.get("produto")) || null;
 
-    let generoInicial = window.location.hash === "#feminino" ? "feminino" : "masculino";
+    let generoInicial = window.location.hash === "#feminino"
+    ? "feminino"
+    : (window.location.hash === "#infantil" ? "infantil" : "masculino");
     if (produtoUrlId && dadosBanco && Array.isArray(dadosBanco.Produto)) {
         const prodEncontrado = dadosBanco.Produto.find(p => Number(p.cod_prod) === produtoUrlId);
         if (prodEncontrado && prodEncontrado.genero) {
@@ -200,11 +211,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("qv-price").textContent = produto.preco;
         document.getElementById("qv-old").textContent = produto.antigo || "";
 
-        const grade = produto.grade_estoque || { PP: 2, P: 4, M: 5, G: 4, GG: 2 };
+        const grade = produto.grade_estoque || (generoAtual === "infantil"
+            ? { "2": 3, "4": 5, "6": 6, "8": 4, "10": 3 }
+            : { PP: 2, P: 4, M: 5, G: 4, GG: 2 });
         const tamanhos = Object.keys(grade);
         const disponiveis = tamanhos.filter(t => Number(grade[t]) > 0);
-        let tamSelecionado = disponiveis.includes("M") ? "M" : (disponiveis[0] || "");
-
+        const tamanhoPreferido = disponiveis.includes("M") ? "M" : (disponiveis.includes("6") ? "6" : disponiveis[0]);
+        let tamSelecionado = tamanhoPreferido || "";
         const sizesContainer = document.getElementById("qv-sizes");
         const stockText = document.getElementById("qv-stock-text");
         const addBtn = document.getElementById("qv-add-btn");
@@ -278,8 +291,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         return cat ? cat.nome_cat : null;
     }
 
-    function obterEstoqueProduto(codProd, categoria) {
-        const padrao = categoria === "Acessórios" ? { "Único": 10 } : { PP: 2, P: 4, M: 5, G: 4, GG: 2 };
+    function obterEstoqueProduto(codProd, categoria, genero = generoAtual) {
+        const isInfantil = genero === "infantil";
+        const padrao = categoria === "Acessórios"
+            ? { "Único": 10 }
+            : (isInfantil
+                ? { "2": 4, "4": 5, "6": 6, "8": 4, "10": 3 }
+                : { PP: 2, P: 4, M: 5, G: 4, GG: 2 });
+
         if (!dadosBanco || !Array.isArray(dadosBanco.Estoque)) return padrao;
         const reg = dadosBanco.Estoque.find(e => Number(e.cod_prod) === Number(codProd));
         if (!reg) return padrao;
@@ -289,14 +308,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         const total = Number(reg.quantidade_esto) || 0;
         if (categoria === "Acessórios") return { "Único": total };
         const base = Math.max(1, Math.floor(total / 5));
-        return { PP: base, P: base, M: total - base * 4, G: base, GG: base };
+        return isInfantil
+            ? { "2": base, "4": base, "6": total - base * 4, "8": base, "10": base }
+            : { PP: base, P: base, M: total - base * 4, G: base, GG: base };
     }
 
     function obterListaProdutos() {
         if (dadosBanco && Array.isArray(dadosBanco.Produto) && dadosBanco.Produto.length > 0) {
             return dadosBanco.Produto.filter(p => p.genero === generoAtual).map(p => {
                 const categoria = obterNomeCategoria(p.cod_cat) || "Geral";
-                const grade = obterEstoqueProduto(p.cod_prod, categoria);
+                const grade = obterEstoqueProduto(p.cod_prod, categoria, p.genero);
                 const tamanhosLista = Object.keys(grade);
                 return {
                     cod_prod: p.cod_prod,
@@ -551,6 +572,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         document.body.classList.toggle("feminino", generoAtual === "feminino");
         document.body.classList.toggle("masculino", generoAtual === "masculino");
+        document.body.classList.toggle("infantil", generoAtual === "infantil");
 
         genderBtns.forEach(btn => {
             btn.classList.toggle("active", btn.dataset.gender === generoAtual);
