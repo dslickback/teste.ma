@@ -24,20 +24,21 @@ body.feminino {
     --accent-light: #fff0a8;
 }
 
+
 body.infantil {
-    --banner-green: #f9e287;
-    --banner-green-dark: #e6c85c;
+    --banner-green: #d49b1a;
+    --banner-green-dark: #b58110;
     --accent: #0a436c;
     --accent-light: #fffbe6;
 }
 
 body.infantil .hero-banner {
-    color: #141722;
+    color:#ffffff;
 }
 
 body.infantil .hero-titles .subtitle,
 body.infantil .hero-titles .description {
-    color: #2b3042;
+    color: #ffffff;
     opacity: 1;
 }
 
@@ -50,12 +51,12 @@ body.infantil .gender-toggle {
 }
 
 body.infantil .gender-btn {
-    color: #141722;
+    color: #ffffff;
 }
 
 body.infantil .gender-btn.active {
-    background: #141722;
-    color: #f9e287;
+    background: #ffffff;
+    color: #b58110;
 }
 
 body.infantil .tag:hover,
@@ -64,8 +65,8 @@ body.infantil .btn-see-more,
 body.infantil .btn-entrar,
 body.infantil .btn-add-cart,
 body.infantil .size-btn.active {
-    color: #141722;
-    font-weight: 600;
+    color: #ffffff;
+    font-weight: 400;
 }
 
 body.infantil .section-title em {
@@ -76,8 +77,6 @@ body.infantil .feminino-only,
 body.infantil .masculino-only {
     display: none !important;
 }
-
-
 
 html {
     scroll-behavior: smooth;
